@@ -245,8 +245,8 @@
       <div id="sheetPage6" class="w-full h-full relative bg-matte-900 hidden">
         <img id="imgPage6" src="page_6.png" alt="Plano Original Página 6 — SAM38751M00A"
              class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden');"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden');" />
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); document.getElementById('hotspotsPage6').classList.remove('hidden');"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden'); document.getElementById('hotspotsPage6').classList.add('hidden');" />
         <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
           <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">page_6.png</code></p>
           <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
@@ -256,7 +256,7 @@
         </div>
 
         <!-- Capa de Hotspots Página 6 (coordenadas %) -->
-        <div id="hotspotsPage6" class="absolute inset-0"></div>
+        <div id="hotspotsPage6" class="absolute inset-0 hidden"></div>
       </div>
 
       <!-- =========================================================
@@ -266,8 +266,8 @@
       <div id="sheetPage10" class="w-full h-full relative bg-matte-900">
         <img id="imgPage10" src="image_c0ec24.png" alt="Plano Original Página 10 — SAM38751M00C"
              class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden');"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden');" />
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden');"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
         <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
           <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">image_c0ec24.png</code></p>
           <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
@@ -277,7 +277,7 @@
         </div>
 
         <!-- Capa de Hotspots Página 10 (coordenadas %) -->
-        <div id="hotspotsPage10" class="absolute inset-0"></div>
+        <div id="hotspotsPage10" class="absolute inset-0 hidden"></div>
       </div>
 
     </div>
