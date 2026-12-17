@@ -945,16 +945,19 @@
           return;
         }
 
-        // Poblar selector dinámico de planos desde Drive
+        // Poblar selector dinámico de planos desde Drive (incluye ruta de subcarpeta)
         select.innerHTML = "";
         drivePlanos.forEach((p, idx) => {
           const opt = document.createElement("option");
           opt.value = idx;
           const hsCount = Array.isArray(p.hotspots) ? p.hotspots.length : 0;
-          opt.textContent = `${p.nombre} (${hsCount} TAGs)`;
+          const folderPrefix = p.subcarpeta ? `${p.subcarpeta} / ` : "";
+          opt.textContent = `${folderPrefix}${p.nombre} (${hsCount} TAGs)`;
           select.appendChild(opt);
         });
         wrap.classList.remove("hidden");
+        // Mostrar automáticamente el primer plano encontrado en Drive
+        selectDriveSheet(0);
         showToast(`¡Drive sincronizado! ${drivePlanos.length} plano(s) encontrados.`);
       } catch (err) {
         console.error("Error Drive:", err);
