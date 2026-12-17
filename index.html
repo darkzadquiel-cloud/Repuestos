@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <title>Visor Interactivo de Planos — Bobst SAM38751M00</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            matte: {
+              950: '#090b0f',
+              900: '#101318',
+              850: '#161a22',
+              800: '#1d222d',
+              700: '#2c3342',
+            },
+            accent: {
+              orange: '#F97316',
+              green: '#10B981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090b0f;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor del plano con proporción A3 horizontal (2382 x 1684 ≈ 1.4145) */
+    .sheet-wrapper {
+      aspect-ratio: 2382 / 1684;
+      width: 100%;
+      max-width: 1320px;
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transform-origin: top center;
+      transition: transform 0.2s ease-out;
+    }
+
+    /* Botones/Hotspots transparentes sobre el TAG */
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 20;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Al pasar el mouse o enfocar, borde sutil */
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      background-color: rgba(249, 115, 22, 0.18);
+      border-color: rgba(249, 115, 22, 0.9);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+      outline: none;
+    }
+
+    /* Modo "Resaltar botones" activado por el técnico */
+    .show-hotspots .hotspot {
+      background-color: rgba(249, 115, 22, 0.16);
+      border: 1.5px dashed rgba(249, 115, 22, 0.9);
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.22);
+    }
+
+    .show-hotspots .hotspot.no-sap {
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1.5px dashed rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+
+    .show-hotspots .hotspot:hover {
+      background-color: rgba(249, 115, 22, 0.3);
+      border-style: solid;
+    }
+
+    .show-hotspots .hotspot.no-sap:hover {
+      background-color: rgba(56, 189, 248, 0.28);
+      border-style: solid;
+    }
+
+    /* Etiqueta flotante discreta solo visible en hover o modo resaltar */
+    .hotspot .hs-tip {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #101318;
+      color: #f97316;
+      border: 1px solid #f97316;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.15s ease;
+    }
+
+    .hotspot:hover .hs-tip,
+    .show-hotspots .hotspot .hs-tip {
+      opacity: 1;
+    }
+
+    .hotspot.no-sap .hs-tip {
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    /* Modal animation */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+
+    /* Scrollbar oscuro */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #101318; }
+    ::-webkit-scrollbar-thumb { background: #2c3342; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-orange-500/30 selection:text-orange-200">
+
+  <!-- Barra superior compacta industrial -->
+  <header class="bg-matte-900 border-b border-matte-700 sticky top-0 z-40 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- Título -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-md bg-orange-500 flex items-center justify-center shrink-0 shadow shadow-orange-950/60">
+          <svg class="w-5 h-5 text-matte-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">
+            Visor Interactivo de Planos — <span class="text-orange-400">Bobst SAM38751M00</span>
+          </h1>
+          <p class="text-[11px] font-mono text-slate-400">Toque cualquier TAG del dibujo para ver ubicación SAP</p>
+        </div>
+      </div>
+
+      <!-- Selector de Lámina -->
+      <div class="flex items-center bg-matte-950 p-1 rounded-lg border border-matte-700">
+        <button id="tabPage6" onclick="switchSheet('page6')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white">
+          Tablero Eléctrico (Pág. 6 — SAM38751M00A)
+        </button>
+        <button id="tabPage10" onclick="switchSheet('page10')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow">
+          Vista General Máquina (Pág. 10 — SAM38751M00C)
+        </button>
+      </div>
+
+      <!-- Selector dinámico de planos desde Google Drive -->
+      <div id="driveSelectorWrap" class="hidden flex items-center gap-1.5 bg-matte-950 px-2 py-1 rounded-lg border border-emerald-500/40">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Conectado a Google Drive"></span>
+        <select id="drivePlanSelect" onchange="selectDriveSheet(this.value)" class="bg-matte-950 text-xs font-semibold text-white focus:outline-none cursor-pointer max-w-[200px]">
+        </select>
+      </div>
+
+      <!-- Controles: Resaltar botones + Zoom -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Botón Sincronizar con Google Drive -->
+        <button id="syncDriveBtn" onclick="loadFromDrive()" title="Leer planos y coordenadas desde Google Drive" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="syncDriveLabel">Sincronizar Drive</span>
+        </button>
+
+        <!-- Botón para cargar la imagen real del plano actual -->
+        <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+        <button onclick="document.getElementById('imageFileInput').click()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span>Cargar plano real</span>
+        </button>
+
+        <!-- Botón Detectar TAGs automáticamente con Gemini Vision -->
+        <button id="aiScanBtn" onclick="detectTagsWithGemini()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-matte-950 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          <svg id="aiScanIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          <span id="aiScanLabel">Detectar TAGs con IA</span>
+        </button>
+
+        <!-- Exportar JSON de los botones del plano actual -->
+        <button onclick="exportCurrentSheetJSON()" title="Exportar coordenadas JSON" class="px-2.5 py-1.5 rounded-lg border border-matte-700 bg-matte-850 hover:bg-matte-800 text-xs font-semibold text-slate-200 transition cursor-pointer">
+          Exportar JSON
+        </button>
+
+        <!-- Switch Resaltar Botones -->
+        <label class="px-3 py-1.5 rounded-lg border border-matte-700 bg-matte-850 hover:bg-matte-800 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition select-none">
+          <input id="toggleHighlightCheck" type="checkbox" onchange="toggleHighlight(this.checked)" class="accent-orange-500 w-3.5 h-3.5 rounded cursor-pointer" />
+          <span>Mostrar zonas de botones</span>
+        </label>
+
+        <!-- Zoom Controls -->
+        <div class="flex items-center bg-matte-950 border border-matte-700 rounded-lg overflow-hidden">
+          <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1.5 text-slate-300 hover:bg-matte-800 hover:text-white font-mono text-sm font-bold transition">−</button>
+          <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2.5 py-1.5 text-xs font-mono font-bold text-orange-400 hover:bg-matte-800 border-x border-matte-700 min-w-[54px] text-center transition">100%</button>
+          <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1.5 text-slate-300 hover:bg-matte-800 hover:text-white font-mono text-sm font-bold transition">+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área principal: Lienzo del plano con scroll/pan limpio -->
+  <main class="flex-1 overflow-auto p-3 sm:p-5 flex justify-center items-start bg-matte-950" id="canvasViewport">
+    
+    <!-- Contenedor A3 Horizontal con botones transparentes -->
+    <div id="sheetStage" class="sheet-wrapper rounded-sm overflow-hidden">
+      
+      <!-- =========================================================
+           LÁMINA 1: PÁGINA 6 — TABLERO ELÉCTRICO (SAM38751M00A)
+           Usa directamente la imagen original del plano (page_6.png)
+           ========================================================= -->
+      <div id="sheetPage6" class="w-full h-full relative bg-matte-900 hidden">
+        <img id="imgPage6" src="page_6.png" alt="Plano Original Página 6 — SAM38751M00A"
+             class="w-full h-full object-contain block select-none pointer-events-none"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden');"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden');" />
+        <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
+          <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">page_6.png</code></p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition">
+            Seleccionar imagen page_6.png
+          </button>
+        </div>
+
+        <!-- Capa de Hotspots Página 6 (coordenadas %) -->
+        <div id="hotspotsPage6" class="absolute inset-0"></div>
+      </div>
+
+      <!-- =========================================================
+           LÁMINA 2: PÁGINA 10 — VISTA GENERAL MÁQUINA (SAM38751M00C)
+           Usa directamente la imagen original del plano (image_c0ec24.png)
+           ========================================================= -->
+      <div id="sheetPage10" class="w-full h-full relative bg-matte-900">
+        <img id="imgPage10" src="image_c0ec24.png" alt="Plano Original Página 10 — SAM38751M00C"
+             class="w-full h-full object-contain block select-none pointer-events-none"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden');"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden');" />
+        <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
+          <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">image_c0ec24.png</code></p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition">
+            Seleccionar imagen image_c0ec24.png
+          </button>
+        </div>
+
+        <!-- Capa de Hotspots Página 10 (coordenadas %) -->
+        <div id="hotspotsPage10" class="absolute inset-0"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Barra inferior informativa discreta -->
+  <footer class="bg-matte-900 border-t border-matte-700 px-4 py-2 text-center sm:text-left flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+    <p>
+      <span class="text-orange-400 font-semibold">Tip:</span> Mantén <kbd class="px-1.5 py-0.5 rounded bg-matte-800 font-mono text-slate-200">Shift</kbd> + clic sobre el plano para copiar coordenadas <code class="font-mono text-slate-200">%</code> exactas de un nuevo botón.
+    </p>
+    <p class="font-mono text-slate-500">ESC cierra ventana · Botones transparentes activos</p>
+  </footer>
+
+  <!-- =========================================================
+       VENTANA EMERGENTE (MODAL) DE DATOS SAP
+       ========================================================= -->
+  <div id="sapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="handleBackdropClick(event)">
+    <div class="modal-animate bg-matte-900 border border-matte-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-matte-850 border-b border-matte-700 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h2 id="modalTagTitle" class="text-3xl font-black font-mono text-white tracking-tight">KA3S</h2>
+          <span id="modalStockBadge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
+            En Stock
+          </span>
+        </div>
+        <button onclick="closeModal()" aria-label="Cerrar" class="w-9 h-9 rounded-lg bg-matte-800 hover:bg-matte-700 text-slate-300 hover:text-white flex items-center justify-center text-xl font-bold transition">
+          &times;
+        </button>
+      </div>
+
+      <!-- Contenido Dinámico (1 o más tarjetas si tiene múltiples registros como KA10S) -->
+      <div id="modalBody" class="p-5 space-y-4 overflow-y-auto"></div>
+
+      <!-- Footer Modal -->
+      <div class="px-5 py-3 bg-matte-950 border-t border-matte-700 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-matte-800 hover:bg-matte-700 text-sm font-semibold text-white transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de copiado -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-lg bg-matte-850 border border-orange-500/60 text-white text-xs font-mono font-semibold shadow-2xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Copiado al portapapeles</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONEXIÓN DIRECTA A GOOGLE DRIVE (Apps Script Web App)
+    // =========================================================================
+    const DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbxB3ejW6iSBLQQVwb33JIHrC_pRj3jErH5hvNTCzg_K5SrLdGc_vfGlRJ2okG6qFpiddw/exec";
+    let drivePlanos = [];
+
+    // =========================================================================
+    // CATÁLOGO MAESTRO SAP (se cruza automáticamente al detectar TAGs con IA)
+    // =========================================================================
+    const SAP_CATALOG = {
+      "KA3S":   [{ sam: "SAM8317P05241", ubic: "ALT-P11-F1", sap: "79046", stock: 2, desc: "SAM8317P05241-MODULO/SICK/UE410-MM4", folio: "30.C3 (Pág. nom. 108)" }],
+      "KA10S":  [
+        { sam: "SAM8365P00522", ubic: "P1-B10", sap: "72023", stock: 2, desc: "RELE-SAM8365P00522", folio: "31.D2 (Pág. nom. 108)" },
+        { sam: "SAM8365P00522 / SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "31.D2 / 88.E4 (Pág. nom. 108)" }
+      ],
+      "KA1S":   [{ sam: "SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "88.E4 (Pág. nom. 108)" }],
+      "KA11S":  [{ sam: "SAM8350P00318", ubic: "P1-B6", sap: "72022", stock: 2, desc: "RELE-SAM8350P00318", folio: "31.E6 (Pág. nom. 108)" }],
+      "DA36":   [{ sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }],
+      "DA32":   [{ sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }],
+      "DE5":    [{ sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }],
+      "DE390":  [{ sam: "SAM8346P02674", ubic: "P1-D2", sap: "83998", stock: 1, desc: "MODULO-ANALOG-ET200S-SAM8346P02674-BOBST", folio: "54.B5 (Pág. nom. 107)" }],
+      "DE2":    [{ sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }],
+      "DE1":    [{ sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }],
+      "DE0":    [{ sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }],
+      "U1T":    [{ sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }],
+      "U2T":    [{ sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }],
+      "U1L":    [{ sam: "SAM8346P00786", ubic: "P2-G8", sap: "77027", stock: 1, desc: "CODIFICADOR-SAM8346P00786-BOBST", folio: "48.B2 (Pág. nom. 114)" }],
+      "BQ1L":   [{ sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }],
+      "BQ1M":   [{ sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }],
+      "BQ7F":   [{ sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }],
+      "BQ2L":   [{ sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }],
+      "B10KER": [{ sam: "SAM8317P05234", ubic: "P9-C5", sap: "88281", stock: 1, desc: "SAM8317P05234-SICK-M4000-BOBST.", folio: "30.B6 (Pág. nom. 105)" }]
+    };
+
+    // =========================================================================
+    // HOTSPOTS CON COORDENADAS PORCENTUALES EXACTAS (%) SOBRE LOS TAGS
+    // =========================================================================
+    const HOTSPOTS = {
+      page6: [
+        {
+          tag: "KA3S",
+          left: 10.6, top: 35.3, width: 6.1, height: 3.9,
+          items: [
+            { sam: "SAM8317P05241", ubic: "ALT-P11-F1", sap: "79046", stock: 2, desc: "SAM8317P05241-MODULO/SICK/UE410-MM4", folio: "30.C3 (Pág. nom. 108)" }
+          ]
+        },
+        {
+          tag: "KA10S",
+          left: 10.6, top: 39.7, width: 6.1, height: 4.0,
+          items: [
+            { sam: "SAM8365P00522", ubic: "P1-B10", sap: "72023", stock: 2, desc: "RELE-SAM8365P00522", folio: "31.D2 (Pág. nom. 108)" },
+            { sam: "SAM8365P00522 / SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "31.D2 / 88.E4 (Pág. nom. 108)" }
+          ]
+        },
+        {
+          tag: "KA1S",
+          left: 10.6, top: 44.2, width: 6.1, height: 3.7,
+          items: [
+            { sam: "SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "88.E4 (Pág. nom. 108)" }
+          ]
+        },
+        {
+          tag: "KA11S",
+          left: 10.6, top: 48.3, width: 6.1, height: 3.7,
+          items: [
+            { sam: "SAM8350P00318", ubic: "P1-B6", sap: "72022", stock: 2, desc: "RELE-SAM8350P00318", folio: "31.E6 (Pág. nom. 108)" }
+          ]
+        },
+        {
+          tag: "DA36",
+          left: 19.8, top: 44.6, width: 6.3, height: 3.6,
+          items: [
+            { sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DA32",
+          left: 19.8, top: 48.6, width: 6.3, height: 3.6,
+          items: [
+            { sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DE5",
+          left: 29.6, top: 31.0, width: 7.3, height: 2.8,
+          items: [
+            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DE390",
+          left: 29.6, top: 34.1, width: 7.3, height: 2.8,
+          items: [
+            { sam: "SAM8346P02674", ubic: "P1-D2", sap: "83998", stock: 1, desc: "MODULO-ANALOG-ET200S-SAM8346P02674-BOBST", folio: "54.B5 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DE2",
+          left: 29.6, top: 37.2, width: 7.3, height: 2.8,
+          items: [
+            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DE1",
+          left: 29.6, top: 40.3, width: 7.3, height: 2.8,
+          items: [
+            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
+          ]
+        },
+        {
+          tag: "DE0",
+          left: 29.6, top: 43.4, width: 7.3, height: 2.8,
+          items: [
+            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
+          ]
+        }
+      ],
+      page10: [
+        // --- TAGS CON CRUCE SAP (8) ---
+        {
+          tag: "U1T",
+          left: 22.0, top: 18.0, width: 3.2, height: 2.2,
+          items: [
+            { sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }
+          ]
+        },
+        {
+          tag: "U2T",
+          left: 38.4, top: 18.0, width: 3.2, height: 2.2,
+          items: [
+            { sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }
+          ]
+        },
+        {
+          tag: "U1L",
+          left: 20.6, top: 53.0, width: 3.2, height: 2.2,
+          items: [
+            { sam: "SAM8346P00786", ubic: "P2-G8", sap: "77027", stock: 1, desc: "CODIFICADOR-SAM8346P00786-BOBST", folio: "48.B2 (Pág. nom. 114)" }
+          ]
+        },
+        {
+          tag: "BQ1L",
+          left: 43.4, top: 77.2, width: 3.8, height: 2.2,
+          items: [
+            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
+          ]
+        },
+        {
+          tag: "BQ1M",
+          left: 48.2, top: 81.2, width: 3.8, height: 2.2,
+          items: [
+            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
+          ]
+        },
+        {
+          tag: "BQ7F",
+          left: 87.2, top: 50.8, width: 3.8, height: 2.2,
+          items: [
+            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
+          ]
+        },
+        {
+          tag: "BQ2L",
+          left: 85.4, top: 59.0, width: 3.8, height: 2.2,
+          items: [
+            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
+          ]
+        },
+        {
+          tag: "B10KER",
+          left: 92.5, top: 57.5, width: 4.5, height: 2.4,
+          items: [
+            { sam: "SAM8317P05234", ubic: "P9-C5", sap: "88281", stock: 1, desc: "SAM8317P05234-SICK-M4000-BOBST.", folio: "30.B6 (Pág. nom. 105)" }
+          ]
+        },
+
+        // --- RESTO DE TAGS VISIBLES EN PÁG. 10 (SIN CRUCE SAP AÚN) ---
+        { tag: "AP30", left: 2.1, top: 30.0, width: 3.2, height: 2.8, items: [] },
+        { tag: "SQ3C", left: 4.4, top: 23.4, width: 3.2, height: 2.0, items: [] },
+        { tag: "AP2", left: 4.8, top: 39.2, width: 2.6, height: 2.4, items: [] },
+        { tag: "ASI9", left: 10.6, top: 16.5, width: 3.0, height: 2.0, items: [] },
+        { tag: "B1C", left: 13.0, top: 15.2, width: 2.8, height: 2.0, items: [] },
+        { tag: "SQ1R", left: 20.0, top: 16.5, width: 3.2, height: 2.0, items: [] },
+        { tag: "SQ2R", left: 20.0, top: 18.2, width: 3.2, height: 2.0, items: [] },
+        { tag: "M1T", left: 23.2, top: 16.5, width: 2.6, height: 2.0, items: [] },
+        { tag: "M1R", left: 27.6, top: 18.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "ASI10", left: 30.5, top: 16.5, width: 3.0, height: 2.0, items: [] },
+        { tag: "M2T", left: 38.4, top: 16.5, width: 2.8, height: 2.0, items: [] },
+        { tag: "B1J", left: 42.8, top: 13.2, width: 2.6, height: 2.2, items: [] },
+        { tag: "SQ6F", left: 46.2, top: 15.2, width: 3.0, height: 2.0, items: [] },
+        { tag: "ASI8", left: 51.5, top: 15.2, width: 2.8, height: 2.0, items: [] },
+        { tag: "ASI3", left: 54.4, top: 14.0, width: 2.8, height: 2.0, items: [] },
+        { tag: "ASI4", left: 54.4, top: 15.6, width: 2.8, height: 2.0, items: [] },
+        { tag: "M1L", left: 61.6, top: 14.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "M2L", left: 61.6, top: 15.6, width: 2.6, height: 2.0, items: [] },
+        { tag: "B4L", left: 63.8, top: 14.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "SQ3F", left: 65.8, top: 14.0, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ4F", left: 65.8, top: 15.6, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ2F", left: 68.4, top: 15.6, width: 3.0, height: 2.0, items: [] },
+        { tag: "B3L", left: 70.6, top: 14.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "B5L", left: 70.6, top: 15.6, width: 2.6, height: 2.0, items: [] },
+        { tag: "ASI1", left: 73.8, top: 14.0, width: 2.8, height: 2.0, items: [] },
+        { tag: "ASI2", left: 73.8, top: 15.6, width: 2.8, height: 2.0, items: [] },
+        { tag: "AP4", left: 74.0, top: 22.0, width: 3.6, height: 2.4, items: [] },
+        { tag: "B1F", left: 87.6, top: 28.4, width: 2.6, height: 2.0, items: [] },
+        { tag: "SQ5F", left: 87.6, top: 31.8, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ2L", left: 87.6, top: 36.8, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ1F", left: 87.6, top: 41.8, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ8F", left: 87.6, top: 48.2, width: 3.0, height: 2.0, items: [] },
+        { tag: "M1F", left: 87.6, top: 52.8, width: 2.6, height: 2.0, items: [] },
+        { tag: "B3M", left: 87.6, top: 54.6, width: 2.6, height: 2.0, items: [] },
+        { tag: "SQ1L", left: 84.2, top: 57.0, width: 3.0, height: 2.0, items: [] },
+        { tag: "H1C", left: 91.2, top: 52.4, width: 2.6, height: 2.0, items: [] },
+        { tag: "B12KS", left: 86.8, top: 66.5, width: 3.6, height: 2.0, items: [] },
+        { tag: "B11KS", left: 92.6, top: 67.2, width: 3.6, height: 2.0, items: [] },
+        { tag: "M1C", left: 13.6, top: 47.4, width: 2.8, height: 2.0, items: [] },
+        { tag: "M3C", left: 13.6, top: 49.0, width: 2.8, height: 2.0, items: [] },
+        { tag: "B1P", left: 17.8, top: 49.6, width: 2.6, height: 2.0, items: [] },
+        { tag: "B2P", left: 19.6, top: 51.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "M2F", left: 21.4, top: 56.0, width: 2.8, height: 2.0, items: [] },
+        { tag: "M2C", left: 22.6, top: 58.2, width: 2.8, height: 2.0, items: [] },
+        { tag: "SQ2C", left: 25.0, top: 58.6, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ1C", left: 28.0, top: 58.6, width: 3.0, height: 2.0, items: [] },
+        { tag: "AP1", left: 37.8, top: 58.6, width: 3.0, height: 2.4, items: [] },
+        { tag: "AP5", left: 49.4, top: 64.8, width: 2.8, height: 2.2, items: [] },
+        { tag: "B1L", left: 57.6, top: 63.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "M3M", left: 65.4, top: 61.8, width: 2.8, height: 2.0, items: [] },
+        { tag: "M1J", left: 69.2, top: 63.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "F1M", left: 71.2, top: 63.0, width: 2.6, height: 2.0, items: [] },
+        { tag: "M1M", left: 71.2, top: 64.6, width: 2.8, height: 2.0, items: [] },
+        { tag: "B7M", left: 74.0, top: 61.6, width: 2.6, height: 2.0, items: [] },
+        { tag: "B8M", left: 74.6, top: 65.8, width: 2.6, height: 2.0, items: [] },
+        { tag: "SQ1J", left: 57.6, top: 76.4, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ3J", left: 59.4, top: 75.6, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ2J", left: 61.2, top: 75.0, width: 3.0, height: 2.0, items: [] },
+        { tag: "SQ3L", left: 42.2, top: 81.0, width: 3.0, height: 1.8, items: [] },
+        { tag: "SQ4L", left: 42.2, top: 82.6, width: 3.0, height: 1.8, items: [] },
+        { tag: "SQ5L", left: 42.2, top: 84.2, width: 3.0, height: 1.8, items: [] }
+      ]
+    };
+
+    let currentSheet = "page10";
+    let highlightMode = false;
+    let zoomLevel = 1;
+
+    function renderHotspots(sheetKey) {
+      const containerId = sheetKey === "page6" ? "hotspotsPage6" : "hotspotsPage10";
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      HOTSPOTS[sheetKey].forEach(hs => {
+        const hasSap = hs.items && hs.items.length > 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = hasSap ? "hotspot" : "hotspot no-sap";
+        btn.style.left = `${hs.left}%`;
+        btn.style.top = `${hs.top}%`;
+        btn.style.width = `${hs.width}%`;
+        btn.style.height = `${hs.height}%`;
+        btn.setAttribute("aria-label", hasSap ? `Ver repuesto SAP para ${hs.tag}` : `${hs.tag} (sin cruce SAP)`);
+
+        const tip = document.createElement("span");
+        tip.className = "hs-tip";
+        tip.textContent = hs.tag;
+        btn.appendChild(tip);
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(hs);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function switchSheet(sheetKey) {
+      currentSheet = sheetKey;
+      const p6 = document.getElementById("sheetPage6");
+      const p10 = document.getElementById("sheetPage10");
+      const t6 = document.getElementById("tabPage6");
+      const t10 = document.getElementById("tabPage10");
+
+      if (sheetKey === "page6") {
+        p6.classList.remove("hidden");
+        p10.classList.add("hidden");
+        t6.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow";
+        t10.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white";
+      } else {
+        p6.classList.add("hidden");
+        p10.classList.remove("hidden");
+        t10.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow";
+        t6.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white";
+      }
+      resetZoom();
+    }
+
+    function toggleHighlight(forceState) {
+      highlightMode = typeof forceState === "boolean" ? forceState : !highlightMode;
+      const stage = document.getElementById("sheetStage");
+      const check = document.getElementById("toggleHighlightCheck");
+      if (check) check.checked = highlightMode;
+      stage.classList.toggle("show-hotspots", highlightMode);
+    }
+
+    function changeZoom(delta) {
+      zoomLevel = Math.min(2.2, Math.max(0.8, +(zoomLevel + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      zoomLevel = 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      document.getElementById("sheetStage").style.transform = `scale(${zoomLevel})`;
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    function openModal(hs) {
+      document.getElementById("modalTagTitle").textContent = hs.tag;
+      const body = document.getElementById("modalBody");
+      body.innerHTML = "";
+      const badge = document.getElementById("modalStockBadge");
+
+      if (!hs.items || hs.items.length === 0) {
+        badge.textContent = "Sin cruce SAP";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/40";
+        body.innerHTML = `
+          <div class="rounded-xl border border-matte-700 bg-matte-950 p-5 text-center space-y-2">
+            <p class="text-sm font-semibold text-white">TAG <span class="font-mono text-sky-400">${hs.tag}</span> detectado en el plano</p>
+            <p class="text-xs text-slate-400 leading-relaxed">Este componente aún no tiene un registro asociado en tu planilla SAP. Puedes agregar sus datos (SAM, Material SAP, Ubicación Bodega y Stock) en el objeto <code class="font-mono text-slate-200">HOTSPOTS.page10</code>.</p>
+          </div>
+        `;
+        document.getElementById("sapModal").classList.remove("hidden");
+        return;
+      }
+
+      const hasStock = hs.items.some(i => i.stock > 0);
+      if (hasStock) {
+        badge.textContent = "En Stock";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/40";
+      } else {
+        badge.textContent = "Sin Stock";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/40";
+      }
+
+      hs.items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-matte-700 bg-matte-950 p-4 space-y-3";
+        card.innerHTML = `
+          ${hs.items.length > 1 ? `<div class="text-[11px] font-mono uppercase tracking-widest text-orange-400 font-bold">Registro SAP #${idx + 1}</div>` : ""}
+          
+          <!-- Ubicación SAP destacada -->
+          <div class="flex items-center justify-between gap-3 bg-matte-900 border border-orange-500/40 rounded-lg px-3.5 py-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Ubicación Bodega SAP</div>
+              <div class="text-3xl font-black font-mono text-white tracking-wider">${item.ubic}</div>
+            </div>
+            <button onclick="copyValue('${item.ubic}', 'Ubicación Bodega SAP')" class="px-3 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition shrink-0">
+              Copiar Ubicación SAP
+            </button>
+          </div>
+
+          <!-- Grid SAM / Material / Stock -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2 bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">N° Parte Bobst (SAM)</div>
+                <div class="font-mono text-sm font-bold text-slate-100 truncate">${item.sam}</div>
+              </div>
+              <button onclick="copyValue('${item.sam}', 'Código SAM')" class="text-slate-400 hover:text-orange-400 text-xs font-semibold shrink-0">Copiar</button>
+            </div>
+
+            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 text-center">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Stock Total</div>
+              <div class="font-mono text-2xl font-black leading-tight ${item.stock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${item.stock}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Material SAP</div>
+                <div class="font-mono text-sm font-bold text-white">${item.sap}</div>
+              </div>
+              <button onclick="copyValue('${item.sap}', 'Material SAP')" class="text-slate-400 hover:text-orange-400 text-xs font-semibold">Copiar</button>
+            </div>
+            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Folio / Esquema</div>
+              <div class="font-mono text-sm font-semibold text-slate-200">${item.folio}</div>
+            </div>
+          </div>
+
+          <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Texto Breve SAP</div>
+            <div class="font-mono text-xs text-slate-200 break-words">${item.desc}</div>
+          </div>
+        `;
+        body.appendChild(card);
+      });
+
+      document.getElementById("sapModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("sapModal").classList.add("hidden");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "sapModal") closeModal();
+    }
+
+    function copyValue(val, label) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = `${label} copiado: ${val}`;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2000);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Cargar imagen real del plano desde el computador para probar al instante
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
+        const emptyId = currentSheet === "page6" ? "emptyPage6" : "emptyPage10";
+        const imgEl = document.getElementById(imgId);
+        imgEl.src = e.target.result;
+        imgEl.classList.remove("hidden");
+        document.getElementById(emptyId).classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    // Mostrar notificación toast reutilizable
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    // Detectar todos los TAGs del plano actual automáticamente usando Gemini Vision
+    async function detectTagsWithGemini() {
+      const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
+      const imgEl = document.getElementById(imgId);
+
+      if (!imgEl || !imgEl.src || !imgEl.src.startsWith("data:image/")) {
+        showToast("Primero carga una imagen real del plano con 'Cargar plano real'");
+        return;
+      }
+
+      const btn = document.getElementById("aiScanBtn");
+      const label = document.getElementById("aiScanLabel");
+      btn.disabled = true;
+      label.textContent = "Analizando plano...";
+
+      try {
+        const mimeMatch = imgEl.src.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        if (!mimeMatch) throw new Error("Formato de imagen no compatible.");
+        const mimeType = mimeMatch[1];
+        const base64Data = mimeMatch[2];
+
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico (por ejemplo: AP30, SQ3C, AP2, ASI9, B1C, SQ1R, SQ2R, M1T, U1T, M1R, M2T, U2T, B1J, SQ6F, ASI8, M1L, M2L, B4L, SQ3F, SQ4F, SQ2F, B3L, B5L, ASI1, ASI2, AP4, B1F, SQ5F, SQ2L, SQ1F, SQ8F, BQ7F, M1F, B3M, SQ1L, BQ2L, H1C, B10KER, B12KS, B11KS, M1C, M3C, B1P, B2P, U1L, M2F, M2C, SQ2C, SQ1C, AP1, AP5, B1L, M3M, M1J, F1M, M1M, B7M, B8M, SQ1J, SQ3J, SQ2J, BQ1L, BQ1M, SQ3L, SQ4L, SQ5L). Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' (texto exacto) y 'box_2d' con el formato [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000.";
+
+        const payload = {
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  tag:    { type: "STRING" },
+                  box_2d: {
+                    type: "ARRAY",
+                    items: { type: "NUMBER" }
+                  }
+                },
+                required: ["tag", "box_2d"]
+              }
+            }
+          }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error API Gemini (${response.status})`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error("Gemini no devolvió TAGs.");
+
+        const detected = JSON.parse(rawText);
+        const mapped = detected
+          .filter(d => Array.isArray(d.box_2d) && d.box_2d.length === 4)
+          .map(d => {
+            const [ymin, xmin, ymax, xmax] = d.box_2d.map(Number);
+            const cleanTag = String(d.tag || "").trim().toUpperCase();
+            // Convertir de escala 0-1000 a porcentaje 0-100%
+            const left = Math.max(0, Math.min(97, xmin / 10));
+            const top = Math.max(0, Math.min(97, ymin / 10));
+            const width = Math.max(2.0, Math.min(18, (xmax - xmin) / 10));
+            const height = Math.max(1.5, Math.min(8, (ymax - ymin) / 10));
+            return {
+              tag: cleanTag,
+              left: Number(left.toFixed(1)),
+              top: Number(top.toFixed(1)),
+              width: Number(width.toFixed(1)),
+              height: Number(height.toFixed(1)),
+              items: SAP_CATALOG[cleanTag] || []
+            };
+          });
+
+        if (mapped.length === 0) {
+          throw new Error("No se pudieron convertir las coordenadas.");
+        }
+
+        HOTSPOTS[currentSheet] = mapped;
+
+        renderHotspots(currentSheet);
+        toggleHighlight(true);
+        showToast(`¡Listo! ${HOTSPOTS[currentSheet].length} TAGs detectados automáticamente.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Error al escanear: " + (err.message || "intenta nuevamente"));
+      } finally {
+        btn.disabled = false;
+        label.textContent = "Detectar TAGs con IA";
+      }
+    }
+
+    // Exportar coordenadas del plano actual en JSON para guardarlas o reutilizarlas
+    function exportCurrentSheetJSON() {
+      const jsonStr = JSON.stringify(HOTSPOTS[currentSheet], null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hotspots_${currentSheet}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exportado hotspots_${currentSheet}.json`);
+    }
+
+    // Shift + clic en el plano para obtener coordenadas porcentuales exactas (ideal para agregar más planos)
+    document.getElementById("sheetStage").addEventListener("click", (e) => {
+      if (!e.shiftKey) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const leftPct = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
+      const topPct = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
+      const snippet = `left: ${leftPct}, top: ${topPct}, width: 6.0, height: 3.5`;
+      copyValue(snippet, "Coordenadas %");
+    });
+
+    // Inicializar hotspots
+    renderHotspots("page6");
+    renderHotspots("page10");
+
+    // Cargar planos y coordenadas automáticamente desde Google Drive
+    async function loadFromDrive() {
+      const btn = document.getElementById("syncDriveBtn");
+      const label = document.getElementById("syncDriveLabel");
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = "Cargando...";
+
+      try {
+        const res = await fetch(DRIVE_API_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data.ok) throw new Error(data.error || "Respuesta inválida del script");
+
+        drivePlanos = Array.isArray(data.planos) ? data.planos : [];
+        const wrap = document.getElementById("driveSelectorWrap");
+        const select = document.getElementById("drivePlanSelect");
+
+        if (drivePlanos.length === 0) {
+          wrap.classList.add("hidden");
+          showToast("Drive conectado (0 imágenes aún en carpeta Planos).");
+          return;
+        }
+
+        // Poblar selector dinámico de planos desde Drive
+        select.innerHTML = "";
+        drivePlanos.forEach((p, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          const hsCount = Array.isArray(p.hotspots) ? p.hotspots.length : 0;
+          opt.textContent = `${p.nombre} (${hsCount} TAGs)`;
+          select.appendChild(opt);
+        });
+        wrap.classList.remove("hidden");
+        showToast(`¡Drive sincronizado! ${drivePlanos.length} plano(s) encontrados.`);
+      } catch (err) {
+        console.error("Error Drive:", err);
+        showToast("No se pudo leer Drive: " + (err.message || "revisa permisos"));
+      } finally {
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = "Sincronizar Drive";
+      }
+    }
+
+    // Mostrar un plano específico traído desde Google Drive
+    function selectDriveSheet(indexStr) {
+      const plano = drivePlanos[Number(indexStr)];
+      if (!plano) return;
+
+      // Usar el contenedor principal de Página 10 para mostrar cualquier plano de Drive
+      switchSheet("page10");
+      const imgEl = document.getElementById("imgPage10");
+      const emptyEl = document.getElementById("emptyPage10");
+      imgEl.src = plano.url;
+      imgEl.classList.remove("hidden");
+      emptyEl.classList.add("hidden");
+
+      // Si el plano ya tiene coordenadas JSON en Drive, cruzarlas con SAP_CATALOG
+      if (Array.isArray(plano.hotspots) && plano.hotspots.length > 0) {
+        HOTSPOTS.page10 = plano.hotspots.map(h => ({
+          ...h,
+          items: (h.items && h.items.length > 0) ? h.items : (SAP_CATALOG[String(h.tag || "").toUpperCase()] || [])
+        }));
+      } else {
+        HOTSPOTS.page10 = [];
+        showToast(`"${plano.nombre}" aún no tiene JSON en Coordenadas.`);
+      }
+
+      renderHotspots("page10");
+    }
+
+    // Intentar sincronizar automáticamente al abrir la app
+    window.addEventListener("load", () => {
+      loadFromDrive();
+    });
+  </script>
+</body>
+</html>
