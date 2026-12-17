@@ -977,7 +977,8 @@
       switchSheet("page10");
       const imgEl = document.getElementById("imgPage10");
       const emptyEl = document.getElementById("emptyPage10");
-      imgEl.src = plano.url;
+      // Usar endpoint thumbnail de alta resolución para evitar bloqueo de <img> en Drive
+      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w2000` : plano.url;
       imgEl.classList.remove("hidden");
       emptyEl.classList.add("hidden");
 
