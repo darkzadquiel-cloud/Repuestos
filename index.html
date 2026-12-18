@@ -793,8 +793,8 @@
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
 
-      if (!imgEl || !imgEl.src || !imgEl.src.startsWith("data:image/")) {
-        showToast("Primero carga una imagen real del plano con 'Cargar plano real'");
+      if (!imgEl || !imgEl.src || imgEl.classList.contains("hidden")) {
+        showToast("Primero carga una imagen real del plano (o sincroniza con Drive).");
         return;
       }
 
@@ -804,7 +804,30 @@
       label.textContent = "Analizando plano...";
 
       try {
-        const mimeMatch = imgEl.src.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        let dataUrl = imgEl.src;
+
+        // Si la imagen viene de Google Drive (URL externa), la convertimos a base64 con canvas
+        if (!dataUrl.startsWith("data:image/")) {
+          try {
+            const tempImg = new Image();
+            tempImg.crossOrigin = "anonymous";
+            await new Promise((resolve, reject) => {
+              tempImg.onload = resolve;
+              tempImg.onerror = () => reject(new Error("CORS bloqueó la lectura directa de la imagen desde Drive."));
+              tempImg.src = dataUrl + (dataUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+            });
+            const canvas = document.createElement("canvas");
+            canvas.width = tempImg.naturalWidth;
+            canvas.height = tempImg.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(tempImg, 0, 0);
+            dataUrl = canvas.toDataURL("image/png");
+          } catch (corsErr) {
+            throw new Error("Drive bloquea leer los píxeles directo para la IA. Usa 'Cargar plano real' una vez para escanear los TAGs y exporta el JSON.");
+          }
+        }
+
+        const mimeMatch = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
         if (!mimeMatch) throw new Error("Formato de imagen no compatible.");
         const mimeType = mimeMatch[1];
         const base64Data = mimeMatch[2];
