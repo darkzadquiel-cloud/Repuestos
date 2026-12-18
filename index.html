@@ -40,7 +40,7 @@
       overflow-x: hidden;
     }
 
-    /* Contenedor del plano con proporción A3 horizontal (2382 x 1684 ≈ 1.4145) */
+    /* Contenedor del plano que se adapta a la orientación real (horizontal o vertical) */
     .sheet-wrapper {
       aspect-ratio: 2382 / 1684;
       width: 100%;
@@ -50,6 +50,11 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
       transform-origin: top center;
       transition: transform 0.2s ease-out;
+    }
+
+    .sheet-wrapper img {
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
     }
 
     /* Botones/Hotspots transparentes sobre el TAG */
@@ -245,7 +250,7 @@
       <div id="sheetPage6" class="w-full h-full relative bg-matte-900 hidden">
         <img id="imgPage6" src="page_6.png" alt="Plano Original Página 6 — SAM38751M00A"
              class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); document.getElementById('hotspotsPage6').classList.remove('hidden');"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); document.getElementById('hotspotsPage6').classList.remove('hidden'); syncSheetAspectRatio(this);"
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden'); document.getElementById('hotspotsPage6').classList.add('hidden');" />
         <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
           <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">page_6.png</code></p>
@@ -266,7 +271,7 @@
       <div id="sheetPage10" class="w-full h-full relative bg-matte-900">
         <img id="imgPage10" src="image_c0ec24.png" alt="Plano Original Página 10 — SAM38751M00C"
              class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden');"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden'); syncSheetAspectRatio(this);"
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
         <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
           <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">image_c0ec24.png</code></p>
@@ -788,6 +793,16 @@
       window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
     }
 
+    // Ajustar el lienzo exactamente a la proporción real (vertical u horizontal) de cada plano
+    function syncSheetAspectRatio(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const stage = document.getElementById("sheetStage");
+      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
+      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+      // En planos verticales limitamos el ancho para que quepan cómodos en pantalla
+      stage.style.maxWidth = isPortrait ? "900px" : "1320px";
+    }
+
     // Detectar todos los TAGs del plano actual automáticamente usando Gemini Vision
     async function detectTagsWithGemini() {
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
@@ -995,8 +1010,8 @@
       switchSheet("page10");
       const imgEl = document.getElementById("imgPage10");
       const emptyEl = document.getElementById("emptyPage10");
-      // Usar endpoint thumbnail de alta resolución para evitar bloqueo de <img> en Drive
-      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w2000` : plano.url;
+      // Usar endpoint thumbnail en alta resolución (4K / w4000) para evitar pixelado al hacer zoom
+      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
       imgEl.classList.remove("hidden");
       emptyEl.classList.add("hidden");
 
