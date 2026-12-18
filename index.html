@@ -841,7 +841,7 @@
         const mimeType = mimeMatch[1];
         const base64Data = mimeMatch[2];
 
-        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico (por ejemplo: AP30, SQ3C, AP2, ASI9, B1C, SQ1R, SQ2R, M1T, U1T, M1R, M2T, U2T, B1J, SQ6F, ASI8, M1L, M2L, B4L, SQ3F, SQ4F, SQ2F, B3L, B5L, ASI1, ASI2, AP4, B1F, SQ5F, SQ2L, SQ1F, SQ8F, BQ7F, M1F, B3M, SQ1L, BQ2L, H1C, B10KER, B12KS, B11KS, M1C, M3C, B1P, B2P, U1L, M2F, M2C, SQ2C, SQ1C, AP1, AP5, B1L, M3M, M1J, F1M, M1M, B7M, B8M, SQ1J, SQ3J, SQ2J, BQ1L, BQ1M, SQ3L, SQ4L, SQ5L). Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' (texto exacto) y 'box_2d' con el formato [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000.";
+        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico, incluyendo textos orientados en VERTICAL o rotados 90° (por ejemplo: KA11S, KA1S, KA10S, KA3S, DA32, DA36, DE0, DE1, DE2, DE5, DE390, AP30, SQ3C, U1T, U2T, U1L, BQ1L, BQ1M, BQ7F, BQ2L, B10KER). Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' (texto exacto) y 'box_2d' con el formato [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000 ajustado estrictamente al borde de cada etiqueta individual.";
 
         const payload = {
           contents: [{
@@ -894,11 +894,11 @@
           .map(d => {
             const [ymin, xmin, ymax, xmax] = d.box_2d.map(Number);
             const cleanTag = String(d.tag || "").trim().toUpperCase();
-            // Convertir de escala 0-1000 a porcentaje 0-100%
-            const left = Math.max(0, Math.min(97, xmin / 10));
-            const top = Math.max(0, Math.min(97, ymin / 10));
-            const width = Math.max(2.0, Math.min(18, (xmax - xmin) / 10));
-            const height = Math.max(1.5, Math.min(8, (ymax - ymin) / 10));
+            // Convertir de escala 0-1000 a porcentaje 0-100% sin ensanchar etiquetas verticales
+            const left = Math.max(0, Math.min(98, xmin / 10));
+            const top = Math.max(0, Math.min(98, ymin / 10));
+            const width = Math.max(0.8, Math.min(18, (xmax - xmin) / 10));
+            const height = Math.max(0.8, Math.min(12, (ymax - ymin) / 10));
             return {
               tag: cleanTag,
               left: Number(left.toFixed(1)),
