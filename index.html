@@ -806,25 +806,19 @@
       try {
         let dataUrl = imgEl.src;
 
-        // Si la imagen viene de Google Drive (URL externa), la convertimos a base64 con canvas
+        // Si la imagen viene de Google Drive, pedimos el base64 vía nuestro Apps Script (sin CORS)
         if (!dataUrl.startsWith("data:image/")) {
-          try {
-            const tempImg = new Image();
-            tempImg.crossOrigin = "anonymous";
-            await new Promise((resolve, reject) => {
-              tempImg.onload = resolve;
-              tempImg.onerror = () => reject(new Error("CORS bloqueó la lectura directa de la imagen desde Drive."));
-              tempImg.src = dataUrl + (dataUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
-            });
-            const canvas = document.createElement("canvas");
-            canvas.width = tempImg.naturalWidth;
-            canvas.height = tempImg.naturalHeight;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(tempImg, 0, 0);
-            dataUrl = canvas.toDataURL("image/png");
-          } catch (corsErr) {
-            throw new Error("Drive bloquea leer los píxeles directo para la IA. Usa 'Cargar plano real' una vez para escanear los TAGs y exporta el JSON.");
+          const idMatch = dataUrl.match(/[?&]id=([^&]+)/);
+          if (!idMatch) {
+            throw new Error("No se encontró el ID del plano de Drive.");
           }
+          const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(idMatch[1])}`);
+          if (!proxyRes.ok) throw new Error(`Error al leer imagen desde Drive (HTTP ${proxyRes.status})`);
+          const proxyData = await proxyRes.json();
+          if (!proxyData.ok || !proxyData.dataUrl) {
+            throw new Error(proxyData.error || "Apps Script no devolvió la imagen en base64.");
+          }
+          dataUrl = proxyData.dataUrl;
         }
 
         const mimeMatch = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
@@ -832,8 +826,17 @@
         const mimeType = mimeMatch[1];
         const base64Data = mimeMatch[2];
 
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        // Obtener API Key desde localStorage (o pedirla si no está configurada)
+        let apiKey = localStorage.getItem("GEMINI_API_KEY") || "";
+        if (!apiKey) {
+          const inputKey = window.prompt("Pega tu API Key de Gemini (Google AI Studio) para escanear planos:");
+          if (!inputKey || !inputKey.trim()) {
+            throw new Error("Se requiere una API Key de Gemini para escanear.");
+          }
+          apiKey = inputKey.trim();
+          localStorage.setItem("GEMINI_API_KEY", apiKey);
+        }
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico (por ejemplo: AP30, SQ3C, AP2, ASI9, B1C, SQ1R, SQ2R, M1T, U1T, M1R, M2T, U2T, B1J, SQ6F, ASI8, M1L, M2L, B4L, SQ3F, SQ4F, SQ2F, B3L, B5L, ASI1, ASI2, AP4, B1F, SQ5F, SQ2L, SQ1F, SQ8F, BQ7F, M1F, B3M, SQ1L, BQ2L, H1C, B10KER, B12KS, B11KS, M1C, M3C, B1P, B2P, U1L, M2F, M2C, SQ2C, SQ1C, AP1, AP5, B1L, M3M, M1J, F1M, M1M, B7M, B8M, SQ1J, SQ3J, SQ2J, BQ1L, BQ1M, SQ3L, SQ4L, SQ5L). Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' (texto exacto) y 'box_2d' con el formato [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000.";
 
