@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
-  <title>Visor Interactivo de Planos — Bobst SAM38751M00</title>
+  <title>Planos Interactivos</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -16,16 +16,12 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            matte: {
-              950: '#090b0f',
-              900: '#101318',
-              850: '#161a22',
-              800: '#1d222d',
-              700: '#2c3342',
-            },
-            accent: {
-              orange: '#F97316',
-              green: '#10B981',
+            surface: {
+              950: '#0d0f12',
+              900: '#14171c',
+              850: '#1b1f26',
+              800: '#232830',
+              700: '#313742',
             }
           }
         }
@@ -34,22 +30,22 @@
   </script>
   <style>
     body {
-      background-color: #090b0f;
-      color: #f1f5f9;
+      background-color: #0d0f12;
+      color: #e2e8f0;
       -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
-    /* Contenedor del plano que se adapta a la orientación real (horizontal o vertical) */
+    /* Contenedor principal del plano adaptado a la orientación real */
     .sheet-wrapper {
       aspect-ratio: 2382 / 1684;
       width: 100%;
-      max-width: 1320px;
+      max-width: 1480px;
       position: relative;
-      background: #ffffff;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #14171c;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
       transform-origin: top center;
-      transition: transform 0.2s ease-out;
+      transition: transform 0.16s ease-out;
     }
 
     .sheet-wrapper img {
@@ -57,54 +53,38 @@
       image-rendering: crisp-edges;
     }
 
-    /* Botones/Hotspots transparentes sobre el TAG */
+    /* Hotspots transparentes sobre los TAGs */
     .hotspot {
       position: absolute;
       background: transparent;
       border: 1.5px solid transparent;
-      border-radius: 4px;
+      border-radius: 3px;
       cursor: pointer;
       z-index: 20;
-      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
       padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Al pasar el mouse o enfocar, borde sutil */
     .hotspot:hover,
     .hotspot:focus-visible {
-      background-color: rgba(249, 115, 22, 0.18);
-      border-color: rgba(249, 115, 22, 0.9);
-      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+      background-color: rgba(217, 119, 6, 0.18);
+      border-color: rgba(217, 119, 6, 0.9);
       outline: none;
     }
 
-    /* Modo "Resaltar botones" activado por el técnico */
     .show-hotspots .hotspot {
-      background-color: rgba(249, 115, 22, 0.16);
-      border: 1.5px dashed rgba(249, 115, 22, 0.9);
-      box-shadow: 0 0 10px rgba(249, 115, 22, 0.22);
+      background-color: rgba(217, 119, 6, 0.15);
+      border: 1.5px dashed rgba(217, 119, 6, 0.85);
     }
 
     .show-hotspots .hotspot.no-sap {
-      background-color: rgba(56, 189, 248, 0.14);
-      border: 1.5px dashed rgba(56, 189, 248, 0.85);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+      background-color: rgba(148, 163, 184, 0.14);
+      border: 1.5px dashed rgba(148, 163, 184, 0.8);
     }
 
-    .show-hotspots .hotspot:hover {
-      background-color: rgba(249, 115, 22, 0.3);
-      border-style: solid;
-    }
-
-    .show-hotspots .hotspot.no-sap:hover {
-      background-color: rgba(56, 189, 248, 0.28);
-      border-style: solid;
-    }
-
-    /* Etiqueta flotante discreta solo visible en hover o modo resaltar */
     .hotspot .hs-tip {
       opacity: 0;
       pointer-events: none;
@@ -112,17 +92,16 @@
       bottom: calc(100% + 4px);
       left: 50%;
       transform: translateX(-50%);
-      background: #101318;
-      color: #f97316;
-      border: 1px solid #f97316;
+      background: #14171c;
+      color: #f8fafc;
+      border: 1px solid #475569;
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       padding: 1px 5px;
       border-radius: 3px;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-      transition: opacity 0.15s ease;
+      transition: opacity 0.12s ease;
     }
 
     .hotspot:hover .hs-tip,
@@ -130,218 +109,333 @@
       opacity: 1;
     }
 
-    .hotspot.no-sap .hs-tip {
-      color: #38bdf8;
-      border-color: #38bdf8;
+    /* Transición del menú lateral */
+    #sideDrawer {
+      transition: transform 0.22s ease;
     }
 
-    /* Modal animation */
+    /* Animación del modal SAP */
     @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-animate {
-      animation: modalPop 0.18s ease-out forwards;
+      animation: modalPop 0.15s ease-out forwards;
     }
 
-    /* Scrollbar oscuro */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #101318; }
-    ::-webkit-scrollbar-thumb { background: #2c3342; border-radius: 4px; }
+    /* Scrollbar oscuro y discreto */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #14171c; }
+    ::-webkit-scrollbar-thumb { background: #313742; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-orange-500/30 selection:text-orange-200">
+<body class="h-screen w-screen flex flex-col font-sans selection:bg-slate-600/40">
 
-  <!-- Barra superior compacta industrial -->
-  <header class="bg-matte-900 border-b border-matte-700 sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      
-      <!-- Título -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-md bg-orange-500 flex items-center justify-center shrink-0 shadow shadow-orange-950/60">
-          <svg class="w-5 h-5 text-matte-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
-          </svg>
-        </div>
-        <div class="leading-tight">
-          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">
-            Visor Interactivo de Planos — <span class="text-orange-400">Bobst SAM38751M00</span>
-          </h1>
-          <p class="text-[11px] font-mono text-slate-400">Toque cualquier TAG del dibujo para ver ubicación SAP</p>
-        </div>
+  <!-- Barra superior mínima (h-12) -->
+  <header class="h-12 bg-surface-900 border-b border-surface-700 px-3 flex items-center justify-between gap-3 shrink-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button onclick="toggleDrawer()" aria-label="Abrir menú" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 flex items-center justify-center text-slate-200 transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="min-w-0 leading-tight">
+        <div id="activeSheetTitle" class="text-sm font-semibold text-slate-100 truncate">Vista General Máquina (Pág. 10)</div>
+        <div id="activeSheetMeta" class="text-[10px] font-mono text-slate-400 truncate">SAM38751M00C · Local</div>
       </div>
+    </div>
 
-      <!-- Selector de Lámina -->
-      <div class="flex items-center bg-matte-950 p-1 rounded-lg border border-matte-700">
-        <button id="tabPage6" onclick="switchSheet('page6')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white">
-          Tablero Eléctrico (Pág. 6 — SAM38751M00A)
-        </button>
-        <button id="tabPage10" onclick="switchSheet('page10')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow">
-          Vista General Máquina (Pág. 10 — SAM38751M00C)
-        </button>
-      </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Indicador de estado (Local / Drive / Offline) -->
+      <span id="connIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+        <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+        <span id="connText">Local</span>
+      </span>
 
-      <!-- Selector dinámico de planos desde Google Drive -->
-      <div id="driveSelectorWrap" class="hidden flex items-center gap-1.5 bg-matte-950 px-2 py-1 rounded-lg border border-emerald-500/40">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Conectado a Google Drive"></span>
-        <select id="drivePlanSelect" onchange="selectDriveSheet(this.value)" class="bg-matte-950 text-xs font-semibold text-white focus:outline-none cursor-pointer max-w-[200px]">
-        </select>
-      </div>
-
-      <!-- Controles: Resaltar botones + Zoom -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Botón Sincronizar con Google Drive -->
-        <button id="syncDriveBtn" onclick="loadFromDrive()" title="Leer planos y coordenadas desde Google Drive" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          <span id="syncDriveLabel">Sincronizar Drive</span>
-        </button>
-
-        <!-- Botón para cargar la imagen real del plano actual -->
-        <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-        <button onclick="document.getElementById('imageFileInput').click()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 flex items-center gap-1.5 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <span>Cargar plano real</span>
-        </button>
-
-        <!-- Botón Detectar TAGs automáticamente con Gemini Vision -->
-        <button id="aiScanBtn" onclick="detectTagsWithGemini()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-matte-950 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
-          <svg id="aiScanIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-          </svg>
-          <span id="aiScanLabel">Detectar TAGs con IA</span>
-        </button>
-
-        <!-- Exportar JSON de los botones del plano actual -->
-        <button onclick="exportCurrentSheetJSON()" title="Exportar coordenadas JSON" class="px-2.5 py-1.5 rounded-lg border border-matte-700 bg-matte-850 hover:bg-matte-800 text-xs font-semibold text-slate-200 transition cursor-pointer">
-          Exportar JSON
-        </button>
-
-        <!-- Switch Resaltar Botones -->
-        <label class="px-3 py-1.5 rounded-lg border border-matte-700 bg-matte-850 hover:bg-matte-800 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer transition select-none">
-          <input id="toggleHighlightCheck" type="checkbox" onchange="toggleHighlight(this.checked)" class="accent-orange-500 w-3.5 h-3.5 rounded cursor-pointer" />
-          <span>Mostrar zonas de botones</span>
-        </label>
-
-        <!-- Zoom Controls -->
-        <div class="flex items-center bg-matte-950 border border-matte-700 rounded-lg overflow-hidden">
-          <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1.5 text-slate-300 hover:bg-matte-800 hover:text-white font-mono text-sm font-bold transition">−</button>
-          <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2.5 py-1.5 text-xs font-mono font-bold text-orange-400 hover:bg-matte-800 border-x border-matte-700 min-w-[54px] text-center transition">100%</button>
-          <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1.5 text-slate-300 hover:bg-matte-800 hover:text-white font-mono text-sm font-bold transition">+</button>
-        </div>
+      <!-- Controles de zoom -->
+      <div class="flex items-center bg-surface-950 border border-surface-700 rounded-md overflow-hidden">
+        <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">−</button>
+        <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2 py-1 text-xs font-mono text-slate-200 hover:bg-surface-800 border-x border-surface-700 min-w-[48px] text-center">100%</button>
+        <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">+</button>
       </div>
     </div>
   </header>
 
-  <!-- Área principal: Lienzo del plano con scroll/pan limpio -->
-  <main class="flex-1 overflow-auto p-3 sm:p-5 flex justify-center items-start bg-matte-950" id="canvasViewport">
-    
-    <!-- Contenedor A3 Horizontal con botones transparentes -->
-    <div id="sheetStage" class="sheet-wrapper rounded-sm overflow-hidden">
-      
-      <!-- =========================================================
-           LÁMINA 1: PÁGINA 6 — TABLERO ELÉCTRICO (SAM38751M00A)
-           Usa directamente la imagen original del plano (page_6.png)
-           ========================================================= -->
-      <div id="sheetPage6" class="w-full h-full relative bg-matte-900 hidden">
-        <img id="imgPage6" src="page_6.png" alt="Plano Original Página 6 — SAM38751M00A"
-             class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); document.getElementById('hotspotsPage6').classList.remove('hidden'); syncSheetAspectRatio(this);"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden'); document.getElementById('hotspotsPage6').classList.add('hidden');" />
-        <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
-          <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">page_6.png</code></p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition">
-            Seleccionar imagen page_6.png
+  <!-- Fondo oscuro al abrir el menú lateral -->
+  <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/55 z-40"></div>
+
+  <!-- Menú lateral desplegable izquierdo -->
+  <aside id="sideDrawer" class="fixed top-0 left-0 h-full w-72 sm:w-80 bg-surface-900 border-r border-surface-700 z-50 flex flex-col -translate-x-full shadow-2xl">
+    <!-- Cabecera Drawer -->
+    <div class="h-12 px-3.5 border-b border-surface-700 flex items-center justify-between shrink-0">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">MENÚ · PLANOS INTERACTIVOS</span>
+      <button onclick="toggleDrawer(false)" aria-label="Cerrar menú" class="w-7 h-7 rounded hover:bg-surface-800 text-slate-400 hover:text-slate-100 flex items-center justify-center text-lg">&times;</button>
+    </div>
+
+    <!-- Pestañas del menú -->
+    <div class="grid grid-cols-2 border-b border-surface-700 bg-surface-950 shrink-0">
+      <button id="menuTabPlanos" onclick="switchMenuTab('planos')" class="py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition">
+        Planos
+      </button>
+      <button id="menuTabConfig" onclick="switchMenuTab('config')" class="py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+        Configuración
+      </button>
+    </div>
+
+    <!-- Contenido Pestaña: Planos -->
+    <div id="menuPanelPlanos" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Láminas locales base -->
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1.5 mb-1.5">Láminas base</div>
+        <div class="space-y-1">
+          <button id="itemPage6" onclick="selectLocalSheet('page6')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between">
+            <span class="truncate">Tablero Eléctrico (Pág. 6)</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0 ml-2">Local</span>
+          </button>
+          <button id="itemPage10" onclick="selectLocalSheet('page10')" class="w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between">
+            <span class="truncate">Vista General Máquina (Pág. 10)</span>
+            <span class="text-[10px] font-mono text-slate-400 shrink-0 ml-2">Local</span>
           </button>
         </div>
-
-        <!-- Capa de Hotspots Página 6 (coordenadas %) -->
-        <div id="hotspotsPage6" class="absolute inset-0 hidden"></div>
       </div>
 
-      <!-- =========================================================
-           LÁMINA 2: PÁGINA 10 — VISTA GENERAL MÁQUINA (SAM38751M00C)
-           Usa directamente la imagen original del plano (image_c0ec24.png)
-           ========================================================= -->
-      <div id="sheetPage10" class="w-full h-full relative bg-matte-900">
-        <img id="imgPage10" src="image_c0ec24.png" alt="Plano Original Página 10 — SAM38751M00C"
-             class="w-full h-full object-contain block select-none pointer-events-none"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden'); syncSheetAspectRatio(this);"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
-        <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-matte-900 text-slate-300 border-2 border-dashed border-matte-700 m-4 rounded-xl">
-          <p class="text-sm font-bold text-white mb-1">Sube o coloca aquí el plano original: <code class="font-mono text-orange-400">image_c0ec24.png</code></p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">No se replica el plano. Usa tu imagen PNG/JPG original y los botones invisibles quedarán superpuestos en las coordenadas porcentuales.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition">
-            Seleccionar imagen image_c0ec24.png
+      <!-- Árbol dinámico desde Google Drive -->
+      <div>
+        <div class="flex items-center justify-between px-1.5 mb-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Carpetas de Drive</span>
+          <span id="driveCountLabel" class="text-[10px] font-mono text-slate-500">0</span>
+        </div>
+        <div id="driveTreeContainer" class="space-y-0.5 text-xs text-slate-300"></div>
+      </div>
+    </div>
+
+    <!-- Contenido Pestaña: Configuración -->
+    <div id="menuPanelConfig" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
+      <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+
+      <!-- Grupo: Sincronización y archivos -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Datos y Drive</div>
+        <button id="syncDriveBtn" onclick="loadFromDrive()" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
+          <span id="syncDriveLabel">Sincronizar con Drive</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+
+        <button onclick="document.getElementById('imageFileInput').click(); toggleDrawer(false);" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition">
+          <span>Cargar imagen local</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Grupo: TAGs y JSON -->
+      <div class="space-y-1.5 pt-2 border-t border-surface-700/70">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Lectura de TAGs y JSON</div>
+        <button id="aiScanBtn" onclick="detectTagsWithGemini()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition disabled:opacity-50">
+          <span id="aiScanLabel">Detectar TAGs con IA</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </button>
+
+        <button onclick="exportCurrentSheetJSON()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition">
+          <span>Guardar / Exportar JSON</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+        </button>
+
+        <label class="w-full px-3 py-2 rounded-md bg-surface-950 border border-surface-700 text-xs text-slate-200 flex items-center justify-between cursor-pointer select-none">
+          <span>Mostrar zonas de botones</span>
+          <input id="toggleHighlightCheck" type="checkbox" onchange="toggleHighlight(this.checked)" class="accent-slate-300 w-3.5 h-3.5 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Grupo: Caché Offline -->
+      <div class="space-y-1.5 pt-2 border-t border-surface-700/70">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Caché offline</span>
+          <span id="cacheStatusText" class="text-[10px] font-mono text-slate-400">0 imágenes</span>
+        </div>
+        <button onclick="clearOfflineCache()" class="w-full px-3 py-2 rounded-md bg-surface-950 hover:bg-surface-800 border border-surface-700 text-xs text-slate-300 hover:text-white transition text-left">
+          Limpiar caché de imágenes
+        </button>
+        <p class="text-[10px] text-slate-500 px-1 leading-relaxed">
+          Las imágenes sincronizadas desde Drive se almacenan en IndexedDB para operar sin internet o con mala señal.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-surface-700/70 px-1 text-[10px] text-slate-500 font-mono leading-relaxed">
+        Tip: Shift + clic sobre el plano copia coordenadas %. ESC cierra ventanas.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Área principal del plano -->
+  <main class="flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950" id="canvasViewport">
+    <div id="sheetStage" class="sheet-wrapper show-hotspots rounded-sm overflow-hidden">
+
+      <!-- LÁMINA 1: PÁGINA 6 -->
+      <div id="sheetPage6" class="w-full h-full relative bg-surface-900 hidden">
+        <img id="imgPage6" src="page_6.png" alt="Plano Página 6 — SAM38751M00A"
+             class="w-full h-full object-contain block select-none pointer-events-none hidden"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); syncSheetAspectRatio(this);"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden');" />
+        <div id="emptyPage6" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface-900 text-slate-300 border border-dashed border-surface-700 m-3 rounded-lg">
+          <p class="text-sm font-semibold text-slate-100 mb-1">Lámina 6 — Tablero Eléctrico (SAM38751M00A)</p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen <code class="font-mono text-slate-200">page_6.png</code> o haz clic en cualquiera de las zonas resaltadas para probar el modal SAP.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition z-30">
+            Cargar imagen local
           </button>
         </div>
+        <!-- Capa de hotspots siempre visible sobre la vista previa -->
+        <div id="hotspotsPage6" class="absolute inset-0"></div>
+      </div>
 
-        <!-- Capa de Hotspots Página 10 (coordenadas %) -->
-        <div id="hotspotsPage10" class="absolute inset-0 hidden"></div>
+      <!-- LÁMINA 2: PÁGINA 10 (y visor principal para planos de Drive) -->
+      <div id="sheetPage10" class="w-full h-full relative bg-surface-900">
+        <img id="imgPage10" src="image_c0ec24.png" alt="Plano Página 10 — SAM38751M00C"
+             class="w-full h-full object-contain block select-none pointer-events-none hidden"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); syncSheetAspectRatio(this);"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden');" />
+        <div id="emptyPage10" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface-900 text-slate-300 border border-dashed border-surface-700 m-3 rounded-lg">
+          <p class="text-sm font-semibold text-slate-100 mb-1">Lámina 10 — Vista General Máquina (SAM38751M00C)</p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen local o abre el menú lateral. Las zonas de botones están activas para probar el modal de repuestos SAP.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition z-30">
+            Cargar imagen local
+          </button>
+        </div>
+        <!-- Capa de hotspots siempre visible sobre la vista previa -->
+        <div id="hotspotsPage10" class="absolute inset-0"></div>
       </div>
 
     </div>
   </main>
 
-  <!-- Barra inferior informativa discreta -->
-  <footer class="bg-matte-900 border-t border-matte-700 px-4 py-2 text-center sm:text-left flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-    <p>
-      <span class="text-orange-400 font-semibold">Tip:</span> Mantén <kbd class="px-1.5 py-0.5 rounded bg-matte-800 font-mono text-slate-200">Shift</kbd> + clic sobre el plano para copiar coordenadas <code class="font-mono text-slate-200">%</code> exactas de un nuevo botón.
-    </p>
-    <p class="font-mono text-slate-500">ESC cierra ventana · Botones transparentes activos</p>
-  </footer>
-
-  <!-- =========================================================
-       VENTANA EMERGENTE (MODAL) DE DATOS SAP
-       ========================================================= -->
+  <!-- Modal de datos SAP -->
   <div id="sapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="handleBackdropClick(event)">
-    <div class="modal-animate bg-matte-900 border border-matte-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      
-      <!-- Header Modal -->
-      <div class="px-5 py-4 bg-matte-850 border-b border-matte-700 flex items-center justify-between gap-3">
+    <div class="modal-animate bg-surface-900 border border-surface-700 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-surface-850 border-b border-surface-700 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <h2 id="modalTagTitle" class="text-3xl font-black font-mono text-white tracking-tight">KA3S</h2>
-          <span id="modalStockBadge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
+          <h2 id="modalTagTitle" class="text-2xl font-bold font-mono text-white tracking-tight">KA3S</h2>
+          <span id="modalStockBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
             En Stock
           </span>
         </div>
-        <button onclick="closeModal()" aria-label="Cerrar" class="w-9 h-9 rounded-lg bg-matte-800 hover:bg-matte-700 text-slate-300 hover:text-white flex items-center justify-center text-xl font-bold transition">
-          &times;
-        </button>
+        <button onclick="closeModal()" aria-label="Cerrar" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 text-slate-300 hover:text-white flex items-center justify-center text-lg transition">&times;</button>
       </div>
-
-      <!-- Contenido Dinámico (1 o más tarjetas si tiene múltiples registros como KA10S) -->
-      <div id="modalBody" class="p-5 space-y-4 overflow-y-auto"></div>
-
-      <!-- Footer Modal -->
-      <div class="px-5 py-3 bg-matte-950 border-t border-matte-700 flex justify-end">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-matte-800 hover:bg-matte-700 text-sm font-semibold text-white transition">
-          Cerrar
-        </button>
+      <div id="modalBody" class="p-4 space-y-3 overflow-y-auto"></div>
+      <div class="px-5 py-2.5 bg-surface-950 border-t border-surface-700 flex justify-end">
+        <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 text-xs font-semibold text-white transition">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast de copiado -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-lg bg-matte-850 border border-orange-500/60 text-white text-xs font-mono font-semibold shadow-2xl flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-    <span id="toastText">Copiado al portapapeles</span>
+  <!-- Toast de notificación -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-md bg-surface-850 border border-surface-700 text-slate-100 text-xs font-mono shadow-xl flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+    <span id="toastText">Listo</span>
   </div>
 
   <script>
     // =========================================================================
-    // CONEXIÓN DIRECTA A GOOGLE DRIVE (Apps Script Web App)
+    // CONFIGURACIÓN Y ESTADO
     // =========================================================================
-    const DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbxB3ejW6iSBLQQVwb33JIHrC_pRj3jErH5hvNTCzg_K5SrLdGc_vfGlRJ2okG6qFpiddw/exec";
+    const DRIVE_API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+    const CACHE_LIST_KEY = "bobst_drive_planos_v1";
+    const IDB_NAME = "bobst_planos_cache_db";
+    const IDB_STORE = "images";
+
+    // Sin carpetas ficticias: se llena dinámicamente desde Google Drive al sincronizar
     let drivePlanos = [];
 
+    let currentSheet = "page10";
+    let highlightMode = true;
+    let zoomLevel = 1;
+
     // =========================================================================
-    // CATÁLOGO MAESTRO SAP (se cruza automáticamente al detectar TAGs con IA)
+    // CACHÉ OFFLINE EN INDEXEDDB (imágenes de planos)
+    // =========================================================================
+    function openCacheDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveImageToCache(key, dataUrl) {
+      try {
+        const db = await openCacheDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(dataUrl, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        updateCacheCount();
+      } catch (e) {
+        console.warn("No se pudo guardar imagen en caché:", e);
+      }
+    }
+
+    async function getImageFromCache(key) {
+      try {
+        const db = await openCacheDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function updateCacheCount() {
+      try {
+        const db = await openCacheDB();
+        const count = await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).count();
+          req.onsuccess = () => resolve(req.result || 0);
+          req.onerror = () => resolve(0);
+        });
+        document.getElementById("cacheStatusText").textContent = `${count} ${count === 1 ? "imagen" : "imágenes"}`;
+      } catch {
+        document.getElementById("cacheStatusText").textContent = "No disp.";
+      }
+    }
+
+    async function clearOfflineCache() {
+      try {
+        const db = await openCacheDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = resolve;
+        });
+        localStorage.removeItem(CACHE_LIST_KEY);
+        updateCacheCount();
+        showToast("Caché local eliminado.");
+      } catch {
+        showToast("No se pudo limpiar el caché.");
+      }
+    }
+
+    // =========================================================================
+    // CATÁLOGO MAESTRO SAP
     // =========================================================================
     const SAP_CATALOG = {
       "KA3S":   [{ sam: "SAM8317P05241", ubic: "ALT-P11-F1", sap: "79046", stock: 2, desc: "SAM8317P05241-MODULO/SICK/UE410-MM4", folio: "30.C3 (Pág. nom. 108)" }],
@@ -369,149 +463,31 @@
     };
 
     // =========================================================================
-    // HOTSPOTS CON COORDENADAS PORCENTUALES EXACTAS (%) SOBRE LOS TAGS
+    // HOTSPOTS BASE (%)
     // =========================================================================
     const HOTSPOTS = {
       page6: [
-        {
-          tag: "KA3S",
-          left: 10.6, top: 35.3, width: 6.1, height: 3.9,
-          items: [
-            { sam: "SAM8317P05241", ubic: "ALT-P11-F1", sap: "79046", stock: 2, desc: "SAM8317P05241-MODULO/SICK/UE410-MM4", folio: "30.C3 (Pág. nom. 108)" }
-          ]
-        },
-        {
-          tag: "KA10S",
-          left: 10.6, top: 39.7, width: 6.1, height: 4.0,
-          items: [
-            { sam: "SAM8365P00522", ubic: "P1-B10", sap: "72023", stock: 2, desc: "RELE-SAM8365P00522", folio: "31.D2 (Pág. nom. 108)" },
-            { sam: "SAM8365P00522 / SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "31.D2 / 88.E4 (Pág. nom. 108)" }
-          ]
-        },
-        {
-          tag: "KA1S",
-          left: 10.6, top: 44.2, width: 6.1, height: 3.7,
-          items: [
-            { sam: "SAM8365P00528", ubic: "P2-G6", sap: "72024", stock: 3, desc: "SAM8365P00522-SAM8365P00528", folio: "88.E4 (Pág. nom. 108)" }
-          ]
-        },
-        {
-          tag: "KA11S",
-          left: 10.6, top: 48.3, width: 6.1, height: 3.7,
-          items: [
-            { sam: "SAM8350P00318", ubic: "P1-B6", sap: "72022", stock: 2, desc: "RELE-SAM8350P00318", folio: "31.E6 (Pág. nom. 108)" }
-          ]
-        },
-        {
-          tag: "DA36",
-          left: 19.8, top: 44.6, width: 6.3, height: 3.6,
-          items: [
-            { sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DA32",
-          left: 19.8, top: 48.6, width: 6.3, height: 3.6,
-          items: [
-            { sam: "SAM8346P02464", ubic: "P1-D2", sap: "84001", stock: 1, desc: "MODULO-120V-SM322-SAM8346P02464-BOBST", folio: "49.B2 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DE5",
-          left: 29.6, top: 31.0, width: 7.3, height: 2.8,
-          items: [
-            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DE390",
-          left: 29.6, top: 34.1, width: 7.3, height: 2.8,
-          items: [
-            { sam: "SAM8346P02674", ubic: "P1-D2", sap: "83998", stock: 1, desc: "MODULO-ANALOG-ET200S-SAM8346P02674-BOBST", folio: "54.B5 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DE2",
-          left: 29.6, top: 37.2, width: 7.3, height: 2.8,
-          items: [
-            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DE1",
-          left: 29.6, top: 40.3, width: 7.3, height: 2.8,
-          items: [
-            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
-          ]
-        },
-        {
-          tag: "DE0",
-          left: 29.6, top: 43.4, width: 7.3, height: 2.8,
-          items: [
-            { sam: "SAM8346P02670", ubic: "P1-D2", sap: "74752", stock: 1, desc: "MODULO-SAM8346P02670", folio: "49.C5, 49.C7 (Pág. nom. 107)" }
-          ]
-        }
+        { tag: "KA3S",  left: 10.6, top: 35.3, width: 6.1, height: 3.9, items: SAP_CATALOG.KA3S },
+        { tag: "KA10S", left: 10.6, top: 39.7, width: 6.1, height: 4.0, items: SAP_CATALOG.KA10S },
+        { tag: "KA1S",  left: 10.6, top: 44.2, width: 6.1, height: 3.7, items: SAP_CATALOG.KA1S },
+        { tag: "KA11S", left: 10.6, top: 48.3, width: 6.1, height: 3.7, items: SAP_CATALOG.KA11S },
+        { tag: "DA36",  left: 19.8, top: 44.6, width: 6.3, height: 3.6, items: SAP_CATALOG.DA36 },
+        { tag: "DA32",  left: 19.8, top: 48.6, width: 6.3, height: 3.6, items: SAP_CATALOG.DA32 },
+        { tag: "DE5",   left: 29.6, top: 31.0, width: 7.3, height: 2.8, items: SAP_CATALOG.DE5 },
+        { tag: "DE390", left: 29.6, top: 34.1, width: 7.3, height: 2.8, items: SAP_CATALOG.DE390 },
+        { tag: "DE2",   left: 29.6, top: 37.2, width: 7.3, height: 2.8, items: SAP_CATALOG.DE2 },
+        { tag: "DE1",   left: 29.6, top: 40.3, width: 7.3, height: 2.8, items: SAP_CATALOG.DE1 },
+        { tag: "DE0",   left: 29.6, top: 43.4, width: 7.3, height: 2.8, items: SAP_CATALOG.DE0 }
       ],
       page10: [
-        // --- TAGS CON CRUCE SAP (8) ---
-        {
-          tag: "U1T",
-          left: 22.0, top: 18.0, width: 3.2, height: 2.2,
-          items: [
-            { sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }
-          ]
-        },
-        {
-          tag: "U2T",
-          left: 38.4, top: 18.0, width: 3.2, height: 2.2,
-          items: [
-            { sam: "SAM8346P00782", ubic: "ALT-P11-E1", sap: "74759", stock: 2, desc: "CODIFICADOR-SAM8346P00782", folio: "21.D4, 21.D6 (Pág. nom. 114)" }
-          ]
-        },
-        {
-          tag: "U1L",
-          left: 20.6, top: 53.0, width: 3.2, height: 2.2,
-          items: [
-            { sam: "SAM8346P00786", ubic: "P2-G8", sap: "77027", stock: 1, desc: "CODIFICADOR-SAM8346P00786-BOBST", folio: "48.B2 (Pág. nom. 114)" }
-          ]
-        },
-        {
-          tag: "BQ1L",
-          left: 43.4, top: 77.2, width: 3.8, height: 2.2,
-          items: [
-            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
-          ]
-        },
-        {
-          tag: "BQ1M",
-          left: 48.2, top: 81.2, width: 3.8, height: 2.2,
-          items: [
-            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
-          ]
-        },
-        {
-          tag: "BQ7F",
-          left: 87.2, top: 50.8, width: 3.8, height: 2.2,
-          items: [
-            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
-          ]
-        },
-        {
-          tag: "BQ2L",
-          left: 85.4, top: 59.0, width: 3.8, height: 2.2,
-          items: [
-            { sam: "SAM8327P00089", ubic: "ALT-P11-I3", sap: "74771", stock: 2, desc: "DETECTOR-SAM8327P00089", folio: "37.D6, 38.C4, 41.C6 (Pág. nom. 106)" }
-          ]
-        },
-        {
-          tag: "B10KER",
-          left: 92.5, top: 57.5, width: 4.5, height: 2.4,
-          items: [
-            { sam: "SAM8317P05234", ubic: "P9-C5", sap: "88281", stock: 1, desc: "SAM8317P05234-SICK-M4000-BOBST.", folio: "30.B6 (Pág. nom. 105)" }
-          ]
-        },
-
-        // --- RESTO DE TAGS VISIBLES EN PÁG. 10 (SIN CRUCE SAP AÚN) ---
+        { tag: "U1T",    left: 22.0, top: 18.0, width: 3.2, height: 2.2, items: SAP_CATALOG.U1T },
+        { tag: "U2T",    left: 38.4, top: 18.0, width: 3.2, height: 2.2, items: SAP_CATALOG.U2T },
+        { tag: "U1L",    left: 20.6, top: 53.0, width: 3.2, height: 2.2, items: SAP_CATALOG.U1L },
+        { tag: "BQ1L",   left: 43.4, top: 77.2, width: 3.8, height: 2.2, items: SAP_CATALOG.BQ1L },
+        { tag: "BQ1M",   left: 48.2, top: 81.2, width: 3.8, height: 2.2, items: SAP_CATALOG.BQ1M },
+        { tag: "BQ7F",   left: 87.2, top: 50.8, width: 3.8, height: 2.2, items: SAP_CATALOG.BQ7F },
+        { tag: "BQ2L",   left: 85.4, top: 59.0, width: 3.8, height: 2.2, items: SAP_CATALOG.BQ2L },
+        { tag: "B10KER", left: 92.5, top: 57.5, width: 4.5, height: 2.4, items: SAP_CATALOG.B10KER },
         { tag: "AP30", left: 2.1, top: 30.0, width: 3.2, height: 2.8, items: [] },
         { tag: "SQ3C", left: 4.4, top: 23.4, width: 3.2, height: 2.0, items: [] },
         { tag: "AP2", left: 4.8, top: 39.2, width: 2.6, height: 2.4, items: [] },
@@ -576,10 +552,111 @@
       ]
     };
 
-    let currentSheet = "page10";
-    let highlightMode = false;
-    let zoomLevel = 1;
+    // =========================================================================
+    // MENÚ LATERAL Y ÁRBOL DINÁMICO DE CARPETAS
+    // =========================================================================
+    function toggleDrawer(forceOpen) {
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      const isClosed = drawer.classList.contains("-translate-x-full");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isClosed;
+      drawer.classList.toggle("-translate-x-full", !shouldOpen);
+      backdrop.classList.toggle("hidden", !shouldOpen);
+    }
 
+    function switchMenuTab(tab) {
+      const pPlanos = document.getElementById("menuPanelPlanos");
+      const pConfig = document.getElementById("menuPanelConfig");
+      const tPlanos = document.getElementById("menuTabPlanos");
+      const tConfig = document.getElementById("menuTabConfig");
+
+      if (tab === "planos") {
+        pPlanos.classList.remove("hidden");
+        pConfig.classList.add("hidden");
+        tPlanos.className = "py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition";
+        tConfig.className = "py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+      } else {
+        pPlanos.classList.add("hidden");
+        pConfig.classList.remove("hidden");
+        tConfig.className = "py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition";
+        tPlanos.className = "py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+      }
+    }
+
+    function setConnectionStatus(label, colorClass) {
+      document.getElementById("connText").textContent = label;
+      document.getElementById("connDot").className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+    }
+
+    function renderDriveTree() {
+      const container = document.getElementById("driveTreeContainer");
+      document.getElementById("driveCountLabel").textContent = String(drivePlanos.length);
+
+      if (!drivePlanos.length) {
+        container.innerHTML = `<p class="text-[11px] text-slate-500 px-1.5 py-2">Sincroniza con Drive desde Configuración para ver las carpetas.</p>`;
+        return;
+      }
+
+      const root = { folders: {}, files: [] };
+      drivePlanos.forEach((plano, idx) => {
+        const parts = (plano.subcarpeta || "").split("/").map(s => s.trim()).filter(Boolean);
+        let node = root;
+        parts.forEach(part => {
+          if (!node.folders[part]) node.folders[part] = { folders: {}, files: [] };
+          node = node.folders[part];
+        });
+        node.files.push({ plano, idx });
+      });
+
+      container.innerHTML = "";
+      appendTreeNodes(root, container, 0);
+    }
+
+    function appendTreeNodes(node, parentEl, depth) {
+      Object.keys(node.folders).sort().forEach(folderName => {
+        const details = document.createElement("details");
+        details.className = "group";
+        if (depth === 0) details.open = true;
+
+        const summary = document.createElement("summary");
+        summary.className = "list-none cursor-pointer select-none px-2 py-1.5 rounded-md hover:bg-surface-800 flex items-center gap-1.5 text-xs text-slate-200 font-medium";
+        summary.style.paddingLeft = `${8 + depth * 12}px`;
+        summary.innerHTML = `
+          <svg class="w-3 h-3 text-slate-500 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+          <span class="truncate">${folderName}</span>
+        `;
+        details.appendChild(summary);
+
+        const childrenWrap = document.createElement("div");
+        childrenWrap.className = "space-y-0.5 mt-0.5";
+        appendTreeNodes(node.folders[folderName], childrenWrap, depth + 1);
+        details.appendChild(childrenWrap);
+        parentEl.appendChild(details);
+      });
+
+      node.files.forEach(({ plano, idx }) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left py-1.5 pr-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 hover:text-white transition flex items-center justify-between gap-2";
+        btn.style.paddingLeft = `${18 + depth * 12}px`;
+        const hsCount = Array.isArray(plano.hotspots) ? plano.hotspots.length : 0;
+        btn.innerHTML = `
+          <span class="truncate">${plano.nombre}</span>
+          <span class="text-[10px] font-mono text-slate-500 shrink-0">${hsCount}</span>
+        `;
+        btn.addEventListener("click", () => {
+          selectDriveSheet(idx);
+          toggleDrawer(false);
+        });
+        parentEl.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // VISOR, HOTSPOTS Y ZOOM
+    // =========================================================================
     function renderHotspots(sheetKey) {
       const containerId = sheetKey === "page6" ? "hotspotsPage6" : "hotspotsPage10";
       const container = document.getElementById(containerId);
@@ -605,7 +682,6 @@
           e.stopPropagation();
           openModal(hs);
         });
-
         container.appendChild(btn);
       });
     }
@@ -614,33 +690,43 @@
       currentSheet = sheetKey;
       const p6 = document.getElementById("sheetPage6");
       const p10 = document.getElementById("sheetPage10");
-      const t6 = document.getElementById("tabPage6");
-      const t10 = document.getElementById("tabPage10");
+      const i6 = document.getElementById("itemPage6");
+      const i10 = document.getElementById("itemPage10");
 
       if (sheetKey === "page6") {
         p6.classList.remove("hidden");
         p10.classList.add("hidden");
-        t6.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow";
-        t10.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white";
+        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between";
+        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between";
       } else {
         p6.classList.add("hidden");
         p10.classList.remove("hidden");
-        t10.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-matte-800 text-white shadow";
-        t6.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white";
+        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between";
+        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between";
       }
       resetZoom();
     }
 
+    function selectLocalSheet(sheetKey) {
+      switchSheet(sheetKey);
+      if (sheetKey === "page6") {
+        document.getElementById("activeSheetTitle").textContent = "Tablero Eléctrico (Pág. 6)";
+        document.getElementById("activeSheetMeta").textContent = "SAM38751M00A · Local";
+      } else {
+        document.getElementById("activeSheetTitle").textContent = "Vista General Máquina (Pág. 10)";
+        document.getElementById("activeSheetMeta").textContent = "SAM38751M00C · Local";
+      }
+      toggleDrawer(false);
+    }
+
     function toggleHighlight(forceState) {
       highlightMode = typeof forceState === "boolean" ? forceState : !highlightMode;
-      const stage = document.getElementById("sheetStage");
-      const check = document.getElementById("toggleHighlightCheck");
-      if (check) check.checked = highlightMode;
-      stage.classList.toggle("show-hotspots", highlightMode);
+      document.getElementById("toggleHighlightCheck").checked = highlightMode;
+      document.getElementById("sheetStage").classList.toggle("show-hotspots", highlightMode);
     }
 
     function changeZoom(delta) {
-      zoomLevel = Math.min(2.2, Math.max(0.8, +(zoomLevel + delta).toFixed(2)));
+      zoomLevel = Math.min(2.4, Math.max(0.8, +(zoomLevel + delta).toFixed(2)));
       applyZoom();
     }
 
@@ -654,6 +740,17 @@
       document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
     }
 
+    function syncSheetAspectRatio(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const stage = document.getElementById("sheetStage");
+      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
+      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+      stage.style.maxWidth = isPortrait ? "920px" : "1480px";
+    }
+
+    // =========================================================================
+    // MODAL SAP Y UTILIDADES
+    // =========================================================================
     function openModal(hs) {
       document.getElementById("modalTagTitle").textContent = hs.tag;
       const body = document.getElementById("modalBody");
@@ -662,11 +759,11 @@
 
       if (!hs.items || hs.items.length === 0) {
         badge.textContent = "Sin cruce SAP";
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/40";
+        badge.className = "px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-slate-700/40 text-slate-300 border border-slate-600/40";
         body.innerHTML = `
-          <div class="rounded-xl border border-matte-700 bg-matte-950 p-5 text-center space-y-2">
-            <p class="text-sm font-semibold text-white">TAG <span class="font-mono text-sky-400">${hs.tag}</span> detectado en el plano</p>
-            <p class="text-xs text-slate-400 leading-relaxed">Este componente aún no tiene un registro asociado en tu planilla SAP. Puedes agregar sus datos (SAM, Material SAP, Ubicación Bodega y Stock) en el objeto <code class="font-mono text-slate-200">HOTSPOTS.page10</code>.</p>
+          <div class="rounded-lg border border-surface-700 bg-surface-950 p-4 text-center space-y-1.5">
+            <p class="text-sm font-semibold text-slate-100">TAG <span class="font-mono text-white">${hs.tag}</span> detectado</p>
+            <p class="text-xs text-slate-400">Sin registro asociado en el catálogo SAP.</p>
           </div>
         `;
         document.getElementById("sapModal").classList.remove("hidden");
@@ -674,63 +771,53 @@
       }
 
       const hasStock = hs.items.some(i => i.stock > 0);
-      if (hasStock) {
-        badge.textContent = "En Stock";
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/40";
-      } else {
-        badge.textContent = "Sin Stock";
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/40";
-      }
+      badge.textContent = hasStock ? "En Stock" : "Sin Stock";
+      badge.className = hasStock
+        ? "px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+        : "px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-rose-500/15 text-rose-400 border border-rose-500/30";
 
       hs.items.forEach((item, idx) => {
         const card = document.createElement("div");
-        card.className = "rounded-xl border border-matte-700 bg-matte-950 p-4 space-y-3";
+        card.className = "rounded-lg border border-surface-700 bg-surface-950 p-3.5 space-y-2.5";
         card.innerHTML = `
-          ${hs.items.length > 1 ? `<div class="text-[11px] font-mono uppercase tracking-widest text-orange-400 font-bold">Registro SAP #${idx + 1}</div>` : ""}
-          
-          <!-- Ubicación SAP destacada -->
-          <div class="flex items-center justify-between gap-3 bg-matte-900 border border-orange-500/40 rounded-lg px-3.5 py-2.5">
+          ${hs.items.length > 1 ? `<div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Registro SAP #${idx + 1}</div>` : ""}
+          <div class="flex items-center justify-between gap-3 bg-surface-900 border border-surface-700 rounded-md px-3 py-2">
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Ubicación Bodega SAP</div>
-              <div class="text-3xl font-black font-mono text-white tracking-wider">${item.ubic}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ubicación Bodega SAP</div>
+              <div class="text-2xl font-bold font-mono text-white tracking-wider">${item.ubic}</div>
             </div>
-            <button onclick="copyValue('${item.ubic}', 'Ubicación Bodega SAP')" class="px-3 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-xs font-bold text-matte-950 transition shrink-0">
-              Copiar Ubicación SAP
+            <button onclick="copyValue('${item.ubic}', 'Ubicación Bodega SAP')" class="px-2.5 py-1.5 rounded bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition shrink-0">
+              Copiar
             </button>
           </div>
-
-          <!-- Grid SAM / Material / Stock -->
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2 bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2 bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">N° Parte Bobst (SAM)</div>
-                <div class="font-mono text-sm font-bold text-slate-100 truncate">${item.sam}</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">N° Parte Bobst (SAM)</div>
+                <div class="font-mono text-xs font-semibold text-slate-100 truncate">${item.sam}</div>
               </div>
-              <button onclick="copyValue('${item.sam}', 'Código SAM')" class="text-slate-400 hover:text-orange-400 text-xs font-semibold shrink-0">Copiar</button>
+              <button onclick="copyValue('${item.sam}', 'Código SAM')" class="text-slate-400 hover:text-white text-[11px] shrink-0">Copiar</button>
             </div>
-
-            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 text-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Stock Total</div>
-              <div class="font-mono text-2xl font-black leading-tight ${item.stock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${item.stock}</div>
+            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Stock</div>
+              <div class="font-mono text-xl font-bold leading-tight ${item.stock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${item.stock}</div>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
               <div>
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Material SAP</div>
-                <div class="font-mono text-sm font-bold text-white">${item.sap}</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Material SAP</div>
+                <div class="font-mono text-xs font-semibold text-white">${item.sap}</div>
               </div>
-              <button onclick="copyValue('${item.sap}', 'Material SAP')" class="text-slate-400 hover:text-orange-400 text-xs font-semibold">Copiar</button>
+              <button onclick="copyValue('${item.sap}', 'Material SAP')" class="text-slate-400 hover:text-white text-[11px]">Copiar</button>
             </div>
-            <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Folio / Esquema</div>
-              <div class="font-mono text-sm font-semibold text-slate-200">${item.folio}</div>
+            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Folio</div>
+              <div class="font-mono text-xs text-slate-200">${item.folio}</div>
             </div>
           </div>
-
-          <div class="bg-matte-900 border border-matte-700 rounded-lg px-3 py-2">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Texto Breve SAP</div>
+          <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Descripción SAP</div>
             <div class="font-mono text-xs text-slate-200 break-words">${item.desc}</div>
           </div>
         `;
@@ -755,19 +842,24 @@
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
+      showToast(`${label}: ${val}`);
+    }
 
+    function showToast(message) {
       const toast = document.getElementById("toast");
-      document.getElementById("toastText").textContent = `${label} copiado: ${val}`;
+      document.getElementById("toastText").textContent = message;
       toast.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2000);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") {
+        closeModal();
+        toggleDrawer(false);
+      }
     });
 
-    // Cargar imagen real del plano desde el computador para probar al instante
     function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -779,37 +871,28 @@
         imgEl.src = e.target.result;
         imgEl.classList.remove("hidden");
         document.getElementById(emptyId).classList.add("hidden");
+        document.getElementById("activeSheetTitle").textContent = file.name;
+        document.getElementById("activeSheetMeta").textContent = "Imagen local";
+        saveImageToCache(`local_${currentSheet}`, e.target.result);
       };
       reader.readAsDataURL(file);
       event.target.value = "";
     }
 
-    // Mostrar notificación toast reutilizable
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastText").textContent = message;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
-    }
-
-    // Ajustar el lienzo exactamente a la proporción real (vertical u horizontal) de cada plano
-    function syncSheetAspectRatio(imgEl) {
-      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
-      const stage = document.getElementById("sheetStage");
-      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
-      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
-      // En planos verticales limitamos el ancho para que quepan cómodos en pantalla
-      stage.style.maxWidth = isPortrait ? "900px" : "1320px";
-    }
-
-    // Detectar todos los TAGs del plano actual automáticamente usando Gemini Vision
+    // =========================================================================
+    // DETECCIÓN DE TAGS CON GEMINI VISION (vía Apps Script doPost)
+    // =========================================================================
     async function detectTagsWithGemini() {
+      if (DRIVE_API_URL.includes("PEGA_AQUI")) {
+        showToast("Configura DRIVE_API_URL en index.html primero.");
+        return;
+      }
+
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
 
       if (!imgEl || !imgEl.src || imgEl.classList.contains("hidden")) {
-        showToast("Primero carga una imagen real del plano (o sincroniza con Drive).");
+        showToast("Primero carga una imagen real o sincroniza Drive.");
         return;
       }
 
@@ -821,34 +904,28 @@
       try {
         let dataUrl = imgEl.src;
 
-        // Si la imagen viene de Google Drive, pedimos el base64 vía nuestro Apps Script (sin CORS)
         if (!dataUrl.startsWith("data:image/")) {
           const idMatch = dataUrl.match(/[?&]id=([^&]+)/);
-          if (!idMatch) {
-            throw new Error("No se encontró el ID del plano de Drive.");
-          }
+          if (!idMatch) throw new Error("No se encontró el ID del plano.");
           const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(idMatch[1])}`);
-          if (!proxyRes.ok) throw new Error(`Error al leer imagen desde Drive (HTTP ${proxyRes.status})`);
+          if (!proxyRes.ok) throw new Error(`HTTP ${proxyRes.status}`);
           const proxyData = await proxyRes.json();
-          if (!proxyData.ok || !proxyData.dataUrl) {
-            throw new Error(proxyData.error || "Apps Script no devolvió la imagen en base64.");
-          }
+          if (!proxyData.ok || !proxyData.dataUrl) throw new Error(proxyData.error || "Sin base64.");
           dataUrl = proxyData.dataUrl;
+          await saveImageToCache(idMatch[1], dataUrl);
         }
 
         const mimeMatch = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
         if (!mimeMatch) throw new Error("Formato de imagen no compatible.");
-        const mimeType = mimeMatch[1];
-        const base64Data = mimeMatch[2];
 
-        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico, incluyendo textos orientados en VERTICAL o rotados 90° (por ejemplo: KA11S, KA1S, KA10S, KA3S, DA32, DA36, DE0, DE1, DE2, DE5, DE390, AP30, SQ3C, U1T, U2T, U1L, BQ1L, BQ1M, BQ7F, BQ2L, B10KER). Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' (texto exacto) y 'box_2d' con el formato [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000 ajustado estrictamente al borde de cada etiqueta individual.";
+        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico, incluyendo textos orientados en VERTICAL o rotados 90°. Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' y 'box_2d' [ymin, xmin, ymax, xmax] de 0 a 1000.";
 
         const payload = {
           contents: [{
             role: "user",
             parts: [
               { text: prompt },
-              { inlineData: { mimeType: mimeType, data: base64Data } }
+              { inlineData: { mimeType: mimeMatch[1], data: mimeMatch[2] } }
             ]
           }],
           generationConfig: {
@@ -859,10 +936,7 @@
                 type: "OBJECT",
                 properties: {
                   tag:    { type: "STRING" },
-                  box_2d: {
-                    type: "ARRAY",
-                    items: { type: "NUMBER" }
-                  }
+                  box_2d: { type: "ARRAY", items: { type: "NUMBER" } }
                 },
                 required: ["tag", "box_2d"]
               }
@@ -870,23 +944,17 @@
           }
         };
 
-        // Llamada segura a través del proxy doPost en Google Apps Script (sin exponer API Key en GitHub)
         const response = await fetch(DRIVE_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
 
-        if (!response.ok) {
-          throw new Error(`Error al contactar proxy IA (${response.status})`);
-        }
-
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
-        if (result.error) {
-          throw new Error(result.error.message || "Error API Gemini");
-        }
+        if (result.error) throw new Error(result.error.message || "Error API Gemini");
         const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error("Gemini no devolvió TAGs.");
+        if (!rawText) throw new Error("Sin respuesta de TAGs.");
 
         const detected = JSON.parse(rawText);
         const mapped = detected
@@ -894,40 +962,30 @@
           .map(d => {
             const [ymin, xmin, ymax, xmax] = d.box_2d.map(Number);
             const cleanTag = String(d.tag || "").trim().toUpperCase();
-            // Convertir de escala 0-1000 a porcentaje 0-100% sin ensanchar etiquetas verticales
-            const left = Math.max(0, Math.min(98, xmin / 10));
-            const top = Math.max(0, Math.min(98, ymin / 10));
-            const width = Math.max(0.8, Math.min(18, (xmax - xmin) / 10));
-            const height = Math.max(0.8, Math.min(12, (ymax - ymin) / 10));
             return {
               tag: cleanTag,
-              left: Number(left.toFixed(1)),
-              top: Number(top.toFixed(1)),
-              width: Number(width.toFixed(1)),
-              height: Number(height.toFixed(1)),
+              left: Number(Math.max(0, Math.min(98, xmin / 10)).toFixed(1)),
+              top: Number(Math.max(0, Math.min(98, ymin / 10)).toFixed(1)),
+              width: Number(Math.max(0.8, Math.min(18, (xmax - xmin) / 10)).toFixed(1)),
+              height: Number(Math.max(0.8, Math.min(12, (ymax - ymin) / 10)).toFixed(1)),
               items: SAP_CATALOG[cleanTag] || []
             };
           });
 
-        if (mapped.length === 0) {
-          throw new Error("No se pudieron convertir las coordenadas.");
-        }
-
+        if (mapped.length === 0) throw new Error("Sin coordenadas válidas.");
         HOTSPOTS[currentSheet] = mapped;
-
         renderHotspots(currentSheet);
         toggleHighlight(true);
-        showToast(`¡Listo! ${HOTSPOTS[currentSheet].length} TAGs detectados automáticamente.`);
+        showToast(`${mapped.length} TAGs detectados.`);
       } catch (err) {
         console.error(err);
-        showToast("Error al escanear: " + (err.message || "intenta nuevamente"));
+        showToast("Error IA: " + (err.message || "intenta nuevamente"));
       } finally {
         btn.disabled = false;
         label.textContent = "Detectar TAGs con IA";
       }
     }
 
-    // Exportar coordenadas del plano actual en JSON para guardarlas o reutilizarlas
     function exportCurrentSheetJSON() {
       const jsonStr = JSON.stringify(HOTSPOTS[currentSheet], null, 2);
       const blob = new Blob([jsonStr], { type: "application/json" });
@@ -940,82 +998,82 @@
       showToast(`Exportado hotspots_${currentSheet}.json`);
     }
 
-    // Shift + clic en el plano para obtener coordenadas porcentuales exactas (ideal para agregar más planos)
     document.getElementById("sheetStage").addEventListener("click", (e) => {
       if (!e.shiftKey) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const leftPct = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
       const topPct = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
-      const snippet = `left: ${leftPct}, top: ${topPct}, width: 6.0, height: 3.5`;
-      copyValue(snippet, "Coordenadas %");
+      copyValue(`left: ${leftPct}, top: ${topPct}, width: 6.0, height: 3.5`, "Coordenadas %");
     });
 
-    // Inicializar hotspots
-    renderHotspots("page6");
-    renderHotspots("page10");
-
-    // Cargar planos y coordenadas automáticamente desde Google Drive
+    // =========================================================================
+    // SINCRONIZACIÓN CON DRIVE + FALLBACK OFFLINE
+    // =========================================================================
     async function loadFromDrive() {
+      if (DRIVE_API_URL.includes("PEGA_AQUI")) {
+        showToast("Modo vista previa: pega tu DRIVE_API_URL para conectar.");
+        return;
+      }
+
       const btn = document.getElementById("syncDriveBtn");
       const label = document.getElementById("syncDriveLabel");
       if (btn) btn.disabled = true;
-      if (label) label.textContent = "Cargando...";
+      if (label) label.textContent = "Sincronizando...";
 
       try {
         const res = await fetch(DRIVE_API_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
-        if (!data.ok) throw new Error(data.error || "Respuesta inválida del script");
+        if (!data.ok) throw new Error(data.error || "Respuesta inválida");
 
         drivePlanos = Array.isArray(data.planos) ? data.planos : [];
-        const wrap = document.getElementById("driveSelectorWrap");
-        const select = document.getElementById("drivePlanSelect");
+        localStorage.setItem(CACHE_LIST_KEY, JSON.stringify(drivePlanos));
+        renderDriveTree();
+        setConnectionStatus("Drive", "bg-emerald-400");
 
-        if (drivePlanos.length === 0) {
-          wrap.classList.add("hidden");
-          showToast("Drive conectado (0 imágenes aún en carpeta Planos).");
-          return;
+        if (drivePlanos.length > 0) {
+          selectDriveSheet(0);
+          showToast(`Drive sincronizado: ${drivePlanos.length} plano(s).`);
+        } else {
+          showToast("Drive conectado (0 imágenes en Planos).");
         }
-
-        // Poblar selector dinámico de planos desde Drive (incluye ruta de subcarpeta)
-        select.innerHTML = "";
-        drivePlanos.forEach((p, idx) => {
-          const opt = document.createElement("option");
-          opt.value = idx;
-          const hsCount = Array.isArray(p.hotspots) ? p.hotspots.length : 0;
-          const folderPrefix = p.subcarpeta ? `${p.subcarpeta} / ` : "";
-          opt.textContent = `${folderPrefix}${p.nombre} (${hsCount} TAGs)`;
-          select.appendChild(opt);
-        });
-        wrap.classList.remove("hidden");
-        // Mostrar automáticamente el primer plano encontrado en Drive
-        selectDriveSheet(0);
-        showToast(`¡Drive sincronizado! ${drivePlanos.length} plano(s) encontrados.`);
       } catch (err) {
-        console.error("Error Drive:", err);
-        showToast("No se pudo leer Drive: " + (err.message || "revisa permisos"));
+        console.warn("Sin conexión a Drive, usando caché local:", err);
+        const cached = localStorage.getItem(CACHE_LIST_KEY);
+        if (cached) {
+          try {
+            drivePlanos = JSON.parse(cached);
+            renderDriveTree();
+            setConnectionStatus("Offline", "bg-amber-400");
+            if (drivePlanos.length > 0) selectDriveSheet(0);
+            showToast("Sin conexión: usando planos en caché.");
+            return;
+          } catch {}
+        }
+        setConnectionStatus("Local", "bg-slate-500");
+        showToast("Sin conexión con Drive.");
       } finally {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = "Sincronizar Drive";
+        if (label) label.textContent = "Sincronizar con Drive";
       }
     }
 
-    // Mostrar un plano específico traído desde Google Drive
-    function selectDriveSheet(indexStr) {
+    async function selectDriveSheet(indexStr) {
       const plano = drivePlanos[Number(indexStr)];
       if (!plano) return;
 
-      // Usar el contenedor principal de Página 10 para mostrar cualquier plano de Drive
       switchSheet("page10");
+      document.getElementById("activeSheetTitle").textContent = plano.nombre;
+      document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
+
+      if (String(plano.id || "").startsWith("demo_")) {
+        showToast(`Vista previa: ${plano.nombre}`);
+        return;
+      }
+
       const imgEl = document.getElementById("imgPage10");
       const emptyEl = document.getElementById("emptyPage10");
-      // Usar endpoint thumbnail en alta resolución (4K / w4000) para evitar pixelado al hacer zoom
-      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
-      imgEl.classList.remove("hidden");
-      emptyEl.classList.add("hidden");
 
-      // Si el plano ya tiene coordenadas JSON en Drive, cruzarlas con SAP_CATALOG
       if (Array.isArray(plano.hotspots) && plano.hotspots.length > 0) {
         HOTSPOTS.page10 = plano.hotspots.map(h => ({
           ...h,
@@ -1023,15 +1081,43 @@
         }));
       } else {
         HOTSPOTS.page10 = [];
-        showToast(`"${plano.nombre}" aún no tiene JSON en Coordenadas.`);
+      }
+      renderHotspots("page10");
+
+      const cachedDataUrl = plano.id ? await getImageFromCache(plano.id) : null;
+      if (cachedDataUrl) {
+        imgEl.src = cachedDataUrl;
+        imgEl.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+        return;
       }
 
-      renderHotspots("page10");
+      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
+      imgEl.classList.remove("hidden");
+      emptyEl.classList.add("hidden");
+
+      if (plano.id && !DRIVE_API_URL.includes("PEGA_AQUI")) {
+        try {
+          const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
+          if (proxyRes.ok) {
+            const proxyData = await proxyRes.json();
+            if (proxyData.ok && proxyData.dataUrl) {
+              await saveImageToCache(plano.id, proxyData.dataUrl);
+            }
+          }
+        } catch (e) {
+          console.warn("No se pudo cachear imagen en segundo plano:", e);
+        }
+      }
     }
 
-    // Intentar sincronizar automáticamente al abrir la app
+    // Inicialización al cargar
     window.addEventListener("load", () => {
-      loadFromDrive();
+      document.getElementById("toggleHighlightCheck").checked = highlightMode;
+      renderHotspots("page6");
+      renderHotspots("page10");
+      renderDriveTree();
+      updateCacheCount();
     });
   </script>
 </body>
