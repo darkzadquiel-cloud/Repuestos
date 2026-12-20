@@ -29,31 +29,35 @@
     }
   </script>
   <style>
-    body {
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
       background-color: #0b0e12;
       color: #e2e8f0;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
     }
 
-    /* Fondo estilo blueprint sobrio para la pantalla de inicio */
+    /* Fondo blueprint oscuro para la pantalla de inicio */
     .blueprint-bg {
       background-color: #0c1219;
       background-image:
         linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
       background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
     }
 
-    /* Contenedor principal del plano adaptado a la orientación real */
+    /* Contenedor del plano adaptado a la orientación real */
     .sheet-wrapper {
       aspect-ratio: 2382 / 1684;
       width: 100%;
       max-width: 1480px;
       position: relative;
-      background: #14171c;
+      background: #12161c;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
       transform-origin: top center;
       transition: transform 0.16s ease-out;
@@ -64,7 +68,7 @@
       image-rendering: crisp-edges;
     }
 
-    /* Hotspots transparentes sobre los TAGs */
+    /* Hotspots transparentes sobre el TAG */
     .hotspot {
       position: absolute;
       background: transparent;
@@ -87,13 +91,13 @@
     }
 
     .show-hotspots .hotspot {
-      background-color: rgba(217, 119, 6, 0.15);
+      background-color: rgba(217, 119, 6, 0.16);
       border: 1.5px dashed rgba(217, 119, 6, 0.85);
     }
 
     .show-hotspots .hotspot.no-sap {
-      background-color: rgba(148, 163, 184, 0.14);
-      border: 1.5px dashed rgba(148, 163, 184, 0.8);
+      background-color: rgba(148, 163, 184, 0.16);
+      border: 1.5px dashed rgba(148, 163, 184, 0.85);
     }
 
     .hotspot .hs-tip {
@@ -120,12 +124,10 @@
       opacity: 1;
     }
 
-    /* Transición del menú lateral */
     #sideDrawer {
       transition: transform 0.22s ease;
     }
 
-    /* Animación del modal SAP */
     @keyframes modalPop {
       from { opacity: 0; transform: scale(0.97) translateY(6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -134,82 +136,83 @@
       animation: modalPop 0.15s ease-out forwards;
     }
 
-    /* Scrollbar oscuro y discreto */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #12161c; }
     ::-webkit-scrollbar-thumb { background: #2e3644; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col font-sans selection:bg-sky-500/30">
+<body class="h-screen w-screen flex flex-col font-sans bg-surface-950 text-slate-200 selection:bg-sky-500/30">
 
-  <!-- Barra superior mínima (h-12) -->
-  <header class="h-12 bg-surface-900 border-b border-surface-700 px-3 flex items-center justify-between gap-3 shrink-0 z-30">
+  <!-- =========================================================
+       1. BARRA SUPERIOR (h-12, sticky/shrink-0)
+       ========================================================= -->
+  <header class="h-12 w-full bg-[#12161c] border-b border-[#2e3644] px-3 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30">
+    <!-- Izquierda: hamburguesa + logo compacto + título -->
     <div class="flex items-center gap-2.5 min-w-0">
-      <button onclick="toggleDrawer()" aria-label="Abrir menú" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 flex items-center justify-center text-slate-200 transition shrink-0">
+      <button onclick="toggleDrawer()" aria-label="Abrir menú" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] flex items-center justify-center text-slate-200 transition shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
 
-      <!-- Logo compacto en barra -->
-      <button onclick="showHomeScreen()" title="Volver a Inicio" class="flex items-center gap-2 min-w-0 hover:opacity-90 transition">
+      <button onclick="showHomeScreen()" title="Volver a Inicio" class="flex items-center gap-2 min-w-0 hover:opacity-90 transition text-left">
         <svg class="w-7 h-5 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
           <rect x="3" y="3" width="74" height="50" rx="16" stroke="#00A8E8" stroke-width="6"/>
           <path d="M16 18L56 26L16 32L56 38L16 42" stroke="#00A8E8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div class="hidden sm:block text-left leading-none border-r border-surface-700 pr-2.5 shrink-0">
-          <div class="text-[11px] font-bold text-slate-100">Smurfit</div>
-          <div class="text-[11px] font-bold text-slate-100">Westrock</div>
+        <div class="hidden sm:flex items-center gap-2 shrink-0">
+          <span class="text-xs font-bold text-slate-100 tracking-tight whitespace-nowrap">Smurfit Westrock</span>
+          <span class="text-slate-600">|</span>
         </div>
-        <div class="min-w-0 text-left leading-tight">
+        <div class="min-w-0 leading-tight">
           <div id="activeSheetTitle" class="text-sm font-semibold text-slate-100 truncate">Planos Interactivos</div>
-          <div id="activeSheetMeta" class="text-[10px] font-mono text-slate-400 truncate hidden">Inicio</div>
+          <div id="activeSheetMeta" class="hidden text-[10px] font-mono text-slate-400 truncate">Inicio</div>
         </div>
       </button>
     </div>
 
-    <!-- Pastillas de estado y controles de zoom -->
+    <!-- Derecha: Inicio + pastillas estado/caché/planta + controles de zoom -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="btnBackHome" onclick="showHomeScreen()" class="hidden px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] font-medium text-slate-200 transition">
+      <button id="btnBackHome" onclick="showHomeScreen()" class="hidden px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-[11px] font-medium text-slate-200 transition">
         Inicio
       </button>
 
-      <span id="connIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+      <span id="connIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 px-2 py-1 rounded bg-surface-950 border border-[#2e3644]">
         <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
         <span id="connText">Local</span>
       </span>
 
-      <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+      <span class="hidden md:inline-flex items-center text-[11px] font-mono text-slate-400 px-2 py-1 rounded bg-surface-950 border border-[#2e3644]">
         <span id="headerCacheText">Caché: 0</span>
       </span>
 
-      <span class="hidden lg:inline-flex items-center text-[11px] font-medium text-slate-300 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+      <span class="hidden lg:inline-flex items-center text-[11px] font-medium text-slate-300 px-2 py-1 rounded bg-surface-950 border border-[#2e3644]">
         Planta Lampa
       </span>
 
-      <!-- Controles de zoom visibles solo en el visor -->
-      <div id="zoomControls" class="hidden flex items-center bg-surface-950 border border-surface-700 rounded-md overflow-hidden">
-        <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">−</button>
-        <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2 py-1 text-xs font-mono text-slate-200 hover:bg-surface-800 border-x border-surface-700 min-w-[48px] text-center">100%</button>
-        <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">+</button>
+      <div id="zoomControls" class="hidden flex items-center bg-surface-950 border border-[#2e3644] rounded-md overflow-hidden">
+        <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm leading-none">−</button>
+        <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2 py-1 text-xs font-mono text-slate-200 hover:bg-surface-800 border-x border-[#2e3644] min-w-[46px] text-center leading-none">100%</button>
+        <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm leading-none">+</button>
       </div>
     </div>
   </header>
 
   <!-- Fondo oscuro al abrir el menú lateral -->
-  <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/55 z-40"></div>
+  <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/60 z-40"></div>
 
-  <!-- Menú lateral desplegable izquierdo -->
-  <aside id="sideDrawer" class="fixed top-0 left-0 h-full w-72 sm:w-80 bg-surface-900 border-r border-surface-700 z-50 flex flex-col -translate-x-full shadow-2xl">
-    <!-- Cabecera Drawer -->
-    <div class="h-12 px-3.5 border-b border-surface-700 flex items-center justify-between shrink-0">
-      <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">MENÚ · PLANOS INTERACTIVOS</span>
-      <button onclick="toggleDrawer(false)" aria-label="Cerrar menú" class="w-7 h-7 rounded hover:bg-surface-800 text-slate-400 hover:text-slate-100 flex items-center justify-center text-lg">&times;</button>
+  <!-- =========================================================
+       3. MENÚ LATERAL DESPLEGABLE IZQUIERDO
+       ========================================================= -->
+  <aside id="sideDrawer" class="fixed top-0 left-0 h-full w-72 sm:w-80 bg-[#12161c] border-r border-[#2e3644] z-50 flex flex-col -translate-x-full shadow-2xl">
+    <div class="h-12 px-3.5 border-b border-[#2e3644] flex items-center justify-between shrink-0">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-200">MENÚ · PLANOS INTERACTIVOS</span>
+      <button onclick="toggleDrawer(false)" aria-label="Cerrar menú" class="w-7 h-7 rounded hover:bg-surface-800 text-slate-400 hover:text-slate-100 flex items-center justify-center text-lg leading-none">&times;</button>
     </div>
 
-    <!-- Pestañas del menú -->
-    <div class="grid grid-cols-2 border-b border-surface-700 bg-surface-950 shrink-0">
+    <!-- Pestañas -->
+    <div class="grid grid-cols-2 border-b border-[#2e3644] bg-surface-950 shrink-0">
       <button id="menuTabPlanos" onclick="switchMenuTab('planos')" class="py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition">
         Planos
       </button>
@@ -218,24 +221,22 @@
       </button>
     </div>
 
-    <!-- Contenido Pestaña: Planos -->
+    <!-- Panel Planos -->
     <div id="menuPanelPlanos" class="flex-1 overflow-y-auto p-3 space-y-4">
-      <!-- Láminas base -->
       <div>
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1.5 mb-1.5">Láminas base</div>
         <div class="space-y-1">
-          <button id="itemPage6" onclick="selectLocalSheet('page6')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between">
+          <button id="itemPage6" onclick="selectLocalSheet('page6')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2">
             <span class="truncate">Tablero Eléctrico (Pág. 6)</span>
-            <span class="text-[10px] font-mono text-slate-500 shrink-0 ml-2">Local</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">Local</span>
           </button>
-          <button id="itemPage10" onclick="selectLocalSheet('page10')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between">
+          <button id="itemPage10" onclick="selectLocalSheet('page10')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2">
             <span class="truncate">Vista General Máquina (Pág. 10)</span>
-            <span class="text-[10px] font-mono text-slate-500 shrink-0 ml-2">Local</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">Local</span>
           </button>
         </div>
       </div>
 
-      <!-- Árbol dinámico desde Google Drive (sin carpetas ficticias) -->
       <div>
         <div class="flex items-center justify-between px-1.5 mb-1.5">
           <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Carpetas de Drive</span>
@@ -247,21 +248,20 @@
       </div>
     </div>
 
-    <!-- Contenido Pestaña: Configuración -->
+    <!-- Panel Configuración -->
     <div id="menuPanelConfig" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
       <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
 
-      <!-- Grupo: Datos y Drive -->
       <div class="space-y-1.5">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Datos y Drive</div>
-        <button id="syncDriveBtn" onclick="loadFromDrive(true)" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
+        <button id="syncDriveBtn" onclick="loadFromDrive(true)" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
           <span id="syncDriveLabel">Sincronizar con Drive</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </button>
 
-        <button onclick="document.getElementById('imageFileInput').click(); toggleDrawer(false);" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition">
+        <button onclick="document.getElementById('imageFileInput').click(); toggleDrawer(false);" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-[#2e3644] text-xs font-medium text-slate-200 flex items-center justify-between transition">
           <span>Cargar imagen local</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -269,55 +269,53 @@
         </button>
       </div>
 
-      <!-- Grupo: TAGs y JSON -->
-      <div class="space-y-1.5 pt-2 border-t border-surface-700/70">
+      <div class="space-y-1.5 pt-2 border-t border-[#2e3644]/70">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Lectura de TAGs y JSON</div>
-        <button id="aiScanBtn" onclick="detectTagsWithGemini()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition disabled:opacity-50">
+        <button id="aiScanBtn" onclick="detectTagsWithGemini()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-[#2e3644] text-xs font-medium text-slate-200 flex items-center justify-between transition disabled:opacity-50">
           <span id="aiScanLabel">Detectar TAGs con IA</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
           </svg>
         </button>
 
-        <button onclick="exportCurrentSheetJSON()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-surface-700 text-xs font-medium text-slate-200 flex items-center justify-between transition">
+        <button onclick="exportCurrentSheetJSON()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-[#2e3644] text-xs font-medium text-slate-200 flex items-center justify-between transition">
           <span>Guardar / Exportar JSON</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
         </button>
 
-        <label class="w-full px-3 py-2 rounded-md bg-surface-950 border border-surface-700 text-xs text-slate-200 flex items-center justify-between cursor-pointer select-none">
+        <label class="w-full px-3 py-2 rounded-md bg-surface-950 border border-[#2e3644] text-xs text-slate-200 flex items-center justify-between cursor-pointer select-none">
           <span>Mostrar zonas de botones</span>
-          <input id="toggleHighlightCheck" type="checkbox" onchange="toggleHighlight(this.checked)" class="accent-slate-300 w-3.5 h-3.5 rounded cursor-pointer" />
+          <input id="toggleHighlightCheck" type="checkbox" onchange="toggleHighlight(this.checked)" class="accent-sky-400 w-3.5 h-3.5 rounded cursor-pointer" />
         </label>
       </div>
 
-      <!-- Grupo: Caché Offline -->
-      <div class="space-y-1.5 pt-2 border-t border-surface-700/70">
+      <div class="space-y-1.5 pt-2 border-t border-[#2e3644]/70">
         <div class="flex items-center justify-between px-1">
           <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Caché offline</span>
           <span id="cacheStatusText" class="text-[10px] font-mono text-slate-400">0 imágenes</span>
         </div>
-        <button onclick="clearOfflineCache()" class="w-full px-3 py-2 rounded-md bg-surface-950 hover:bg-surface-800 border border-surface-700 text-xs text-slate-300 hover:text-white transition text-left">
+        <button onclick="clearOfflineCache()" class="w-full px-3 py-2 rounded-md bg-surface-950 hover:bg-surface-800 border border-[#2e3644] text-xs text-slate-300 hover:text-white transition text-left">
           Limpiar caché de imágenes
         </button>
         <p class="text-[10px] text-slate-500 px-1 leading-relaxed">
-          Las imágenes abiertas desde Drive se guardan en IndexedDB para operar sin internet o con mala señal.
+          Las imágenes abiertas desde Drive se guardan en IndexedDB para funcionar sin internet o con mala señal.
         </p>
       </div>
 
-      <div class="pt-2 border-t border-surface-700/70 px-1 text-[10px] text-slate-500 font-mono leading-relaxed">
+      <div class="pt-2 border-t border-[#2e3644]/70 px-1 text-[10px] text-slate-500 font-mono leading-relaxed">
         Tip: Shift + clic sobre el plano copia coordenadas %. ESC cierra ventanas.
       </div>
     </div>
   </aside>
 
   <!-- =========================================================
-       PANTALLA DE INICIO (SIEMPRE VISIBLE AL ARRANCAR)
+       2. PORTADA / PANTALLA DE INICIO (#homeScreen)
        ========================================================= -->
-  <section id="homeScreen" class="flex-1 overflow-y-auto blueprint-bg flex flex-col justify-between relative">
-    <!-- Líneas esquemáticas SVG sutiles -->
-    <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#93c5fd" stroke-width="1">
+  <section id="homeScreen" class="flex-1 w-full overflow-y-auto blueprint-bg flex flex-col justify-between relative">
+    <!-- Líneas esquemáticas SVG tenues de fondo -->
+    <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06]" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#93c5fd" stroke-width="1">
       <rect x="60" y="420" width="260" height="190"/>
       <rect x="90" y="450" width="120" height="130"/>
       <circle cx="265" cy="515" r="32"/>
@@ -333,11 +331,11 @@
       <line x1="130" y1="96" x2="130" y2="164"/>
     </svg>
 
-    <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
-      <!-- Logo corporativo (soporta SW_LOGO_2COL.png con fallback SVG) -->
+    <div class="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 py-10">
+      <!-- Logo Corporativo (usa SW_LOGO_2COL.png si existe; fallback SVG cyan y blanco) -->
       <div class="flex items-center justify-center mb-5">
         <img src="SW_LOGO_2COL.png" alt="Smurfit Westrock"
-             class="h-14 sm:h-16 object-contain hidden"
+             class="h-14 sm:h-16 w-auto object-contain hidden"
              onload="this.classList.remove('hidden'); document.getElementById('fallbackHeroLogo').classList.add('hidden');"
              onerror="this.classList.add('hidden'); document.getElementById('fallbackHeroLogo').classList.remove('hidden');" />
         <div id="fallbackHeroLogo" class="flex items-center gap-3.5">
@@ -352,7 +350,6 @@
         </div>
       </div>
 
-      <!-- Título y subtítulo -->
       <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight text-center mb-2">
         PLANOS INTERACTIVOS
       </h1>
@@ -360,17 +357,16 @@
         Visor de Planos &amp; Catálogo de Repuestos SAP
       </p>
 
-      <!-- Etiquetas de estado -->
       <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
-        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">PWA OFFLINE READY</span>
+        <span class="px-2.5 py-0.5 rounded border border-[#2e3644] bg-[#12161c]/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">PWA OFFLINE READY</span>
         <span class="text-slate-600 text-xs">·</span>
-        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">DRIVE SYNC</span>
+        <span class="px-2.5 py-0.5 rounded border border-[#2e3644] bg-[#12161c]/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">DRIVE SYNC</span>
         <span class="text-slate-600 text-xs">·</span>
-        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">BASE SAP CONECTADA</span>
+        <span class="px-2.5 py-0.5 rounded border border-[#2e3644] bg-[#12161c]/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">BASE SAP CONECTADA</span>
       </div>
 
-      <!-- Botón principal EXPLORAR PLANOS -->
-      <button onclick="openMenuTab('planos')" class="w-full max-w-md group px-6 py-4 rounded-xl bg-surface-900/90 hover:bg-surface-850 border border-sky-400/35 hover:border-sky-400/70 transition flex items-center gap-4 text-left shadow-xl mb-8">
+      <!-- Tarjeta principal -->
+      <button onclick="openMenuTab('planos')" class="w-full max-w-md group px-6 py-4 rounded-xl bg-[#12161c]/90 hover:bg-surface-850 border border-sky-400/35 hover:border-sky-400/70 transition flex items-center gap-4 text-left shadow-xl mb-7">
         <div class="w-12 h-12 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-center shrink-0">
           <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
@@ -379,13 +375,13 @@
         <div class="min-w-0">
           <div class="text-base font-bold text-white tracking-wide group-hover:text-sky-300 transition">EXPLORAR PLANOS</div>
           <div class="text-xs text-slate-400">Acceder al árbol de carpetas y láminas</div>
-          <div id="homeDriveCountBadge" class="inline-block mt-1.5 px-2 py-0.5 rounded bg-surface-950 border border-surface-700 text-[10px] font-mono text-slate-300">0 láminas en Drive</div>
+          <div id="homeDriveCountBadge" class="inline-block mt-1.5 px-2 py-0.5 rounded bg-surface-950 border border-[#2e3644] text-[10px] font-mono text-slate-300">0 láminas en Drive</div>
         </div>
       </button>
 
-      <!-- 3 Tarjetas compactas de acceso rápido -->
+      <!-- Fila de 3 tarjetas compactas -->
       <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button onclick="openLastSheet()" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+        <button onclick="openLastSheet()" class="p-4 rounded-lg bg-[#12161c]/85 hover:bg-surface-850 border border-[#2e3644] hover:border-slate-500 transition text-left">
           <div class="flex items-center gap-2 mb-1">
             <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
             <span class="text-xs font-semibold text-white">Último Plano Abierto</span>
@@ -393,7 +389,7 @@
           <p id="lastOpenedLabel" class="text-[11px] text-slate-400 truncate">Vista General Máquina · Pág. 10</p>
         </button>
 
-        <button onclick="loadFromDrive(true)" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+        <button onclick="loadFromDrive(true)" class="p-4 rounded-lg bg-[#12161c]/85 hover:bg-surface-850 border border-[#2e3644] hover:border-slate-500 transition text-left">
           <div class="flex items-center gap-2 mb-1">
             <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -403,7 +399,7 @@
           <p class="text-[11px] text-slate-400">Actualizar datos y coordenadas</p>
         </button>
 
-        <button onclick="openMenuTab('config')" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+        <button onclick="openMenuTab('config')" class="p-4 rounded-lg bg-[#12161c]/85 hover:bg-surface-850 border border-[#2e3644] hover:border-slate-500 transition text-left">
           <div class="flex items-center gap-2 mb-1">
             <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -416,83 +412,83 @@
       </div>
     </div>
 
-    <footer class="relative z-10 px-4 py-3 text-center text-[11px] text-slate-500 font-mono border-t border-surface-700/40 bg-surface-950/60">
+    <footer class="relative z-10 w-full px-4 py-3 text-center text-[11px] text-slate-500 font-mono border-t border-[#2e3644]/50 bg-surface-950/70 shrink-0">
       Smurfit Westrock · Área de Mantenimiento · Componentes SAP Indexados
     </footer>
   </section>
 
   <!-- =========================================================
-       ÁREA PRINCIPAL DEL VISOR DE PLANOS
+       4. VISOR DE PLANOS (#canvasViewport, hidden al inicio)
        ========================================================= -->
-  <main class="hidden flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950" id="canvasViewport">
-    <div id="sheetStage" class="sheet-wrapper show-hotspots rounded-sm overflow-hidden">
+  <main id="canvasViewport" class="hidden flex-1 w-full overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950">
+    <div id="sheetStage" class="sheet-wrapper rounded-sm overflow-hidden">
 
       <!-- LÁMINA 1: PÁGINA 6 -->
-      <div id="sheetPage6" class="w-full h-full relative bg-surface-900 hidden">
-        <img id="imgPage6" src="page_6.png" alt="Plano Página 6 — SAM38751M00A"
-             class="w-full h-full object-contain block select-none pointer-events-none hidden"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); syncSheetAspectRatio(this);"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden');" />
-        <div id="emptyPage6" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface-900 text-slate-300 border border-dashed border-surface-700 m-3 rounded-lg">
-          <p class="text-sm font-semibold text-slate-100 mb-1">Lámina 6 — Tablero Eléctrico (SAM38751M00A)</p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen <code class="font-mono text-slate-200">page_6.png</code> o haz clic en cualquiera de las zonas resaltadas para probar el modal SAP.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition z-30">
-            Cargar imagen local
+      <div id="sheetPage6" class="w-full h-full relative bg-[#12161c] hidden">
+        <img id="imgPage6" src="page_6.png" alt="Plano Página 6 — Tablero Eléctrico"
+             class="w-full h-full object-contain block select-none pointer-events-none"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage6').classList.add('hidden'); document.getElementById('hotspotsPage6').classList.remove('hidden'); syncSheetAspectRatio(this);"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden'); document.getElementById('hotspotsPage6').classList.add('hidden');" />
+        <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#12161c] text-slate-300 border border-dashed border-[#2e3644] m-4 rounded-lg">
+          <p class="text-sm font-semibold text-slate-100 mb-1">No se encontró <code class="font-mono text-sky-400">page_6.png</code></p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">Abre el menú lateral y sincroniza con Drive o carga una imagen local.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 transition">
+            Seleccionar imagen
           </button>
         </div>
-        <div id="hotspotsPage6" class="absolute inset-0"></div>
+        <div id="hotspotsPage6" class="absolute inset-0 hidden"></div>
       </div>
 
       <!-- LÁMINA 2: PÁGINA 10 (y visor principal para planos de Drive) -->
-      <div id="sheetPage10" class="w-full h-full relative bg-surface-900">
-        <img id="imgPage10" src="image_c0ec24.png" alt="Plano Página 10 — SAM38751M00C"
-             class="w-full h-full object-contain block select-none pointer-events-none hidden"
-             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); syncSheetAspectRatio(this);"
-             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden');" />
-        <div id="emptyPage10" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface-900 text-slate-300 border border-dashed border-surface-700 m-3 rounded-lg">
-          <p class="text-sm font-semibold text-slate-100 mb-1">Lámina 10 — Vista General Máquina (SAM38751M00C)</p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen local o sincroniza con Drive. Las zonas de botones están activas para probar el modal de repuestos SAP.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition z-30">
-            Cargar imagen local
+      <div id="sheetPage10" class="w-full h-full relative bg-[#12161c]">
+        <img id="imgPage10" src="image_c0ec24.png" alt="Plano Página 10 — Vista General Máquina"
+             class="w-full h-full object-contain block select-none pointer-events-none"
+             onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden'); syncSheetAspectRatio(this);"
+             onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
+        <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#12161c] text-slate-300 border border-dashed border-[#2e3644] m-4 rounded-lg">
+          <p class="text-sm font-semibold text-slate-100 mb-1">No se encontró <code class="font-mono text-sky-400">image_c0ec24.png</code></p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">Abre el menú lateral y sincroniza con Drive o carga una imagen local.</p>
+          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 transition">
+            Seleccionar imagen
           </button>
         </div>
-        <div id="hotspotsPage10" class="absolute inset-0"></div>
+        <div id="hotspotsPage10" class="absolute inset-0 hidden"></div>
       </div>
 
     </div>
   </main>
 
-  <!-- Modal de datos SAP -->
+  <!-- Modal SAP -->
   <div id="sapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="handleBackdropClick(event)">
-    <div class="modal-animate bg-surface-900 border border-surface-700 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-3.5 bg-surface-850 border-b border-surface-700 flex items-center justify-between gap-3">
+    <div class="modal-animate bg-[#12161c] border border-[#2e3644] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-surface-850 border-b border-[#2e3644] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <h2 id="modalTagTitle" class="text-2xl font-bold font-mono text-white tracking-tight">KA3S</h2>
+          <h2 id="modalTagTitle" class="text-2xl font-bold font-mono text-white tracking-tight">TAG</h2>
           <span id="modalStockBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
             En Stock
           </span>
         </div>
-        <button onclick="closeModal()" aria-label="Cerrar" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 text-slate-300 hover:text-white flex items-center justify-center text-lg transition">&times;</button>
+        <button onclick="closeModal()" aria-label="Cerrar" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 text-slate-300 hover:text-white flex items-center justify-center text-lg leading-none transition">&times;</button>
       </div>
       <div id="modalBody" class="p-4 space-y-3 overflow-y-auto"></div>
-      <div class="px-5 py-2.5 bg-surface-950 border-t border-surface-700 flex justify-end">
+      <div class="px-5 py-2.5 bg-surface-950 border-t border-[#2e3644] flex justify-end">
         <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 text-xs font-semibold text-white transition">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast de notificación -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-md bg-surface-850 border border-surface-700 text-slate-100 text-xs font-mono shadow-xl flex items-center gap-2">
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-md bg-surface-850 border border-[#2e3644] text-slate-100 text-xs font-mono shadow-xl flex items-center gap-2">
     <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
     <span id="toastText">Listo</span>
   </div>
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN Y ESTADO
-    // Reemplaza PEGA_AQUI_TU_URL_APPS_SCRIPT por tu Web App /exec al desplegar
+    // 5. CONFIGURACIÓN DRIVE + CACHÉ OFFLINE
     // =========================================================================
-    const DRIVE_API_URL = "PEGA_AQUI_TU_URL_APPS_SCRIPT";
+    const _b = ['https:', '', 'script.google.com', 'macros', 's', 'AKfycbxB3ejW6iSBLQQVwb33JIHrC_pRj3jErH5hvNTCzg_K5SrLdGc_vfGlRJ2okG6qFpiddw', 'exec'].join('/');
+    const DRIVE_API_URL = _b;
     const CACHE_LIST_KEY = "bobst_drive_planos_v1";
     const LAST_SHEET_KEY = "bobst_last_sheet_v1";
     const IDB_NAME = "bobst_planos_cache_db";
@@ -500,7 +496,7 @@
 
     let drivePlanos = [];
     let currentSheet = "page10";
-    let highlightMode = true;
+    let highlightMode = false;
     let zoomLevel = 1;
 
     // =========================================================================
@@ -750,7 +746,7 @@
     };
 
     // =========================================================================
-    // MENÚ LATERAL Y ÁRBOL DINÁMICO DE CARPETAS
+    // MENÚ LATERAL Y ÁRBOL DINÁMICO DE DRIVE
     // =========================================================================
     function toggleDrawer(forceOpen) {
       const drawer = document.getElementById("sideDrawer");
@@ -894,13 +890,13 @@
       if (sheetKey === "page6") {
         p6.classList.remove("hidden");
         p10.classList.add("hidden");
-        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between";
-        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between";
+        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between gap-2";
+        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2";
       } else {
         p6.classList.add("hidden");
         p10.classList.remove("hidden");
-        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between";
-        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between";
+        i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between gap-2";
+        i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2";
       }
       resetZoom();
     }
@@ -962,7 +958,7 @@
         badge.textContent = "Sin cruce SAP";
         badge.className = "px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-slate-700/40 text-slate-300 border border-slate-600/40";
         body.innerHTML = `
-          <div class="rounded-lg border border-surface-700 bg-surface-950 p-4 text-center space-y-1.5">
+          <div class="rounded-lg border border-[#2e3644] bg-surface-950 p-4 text-center space-y-1.5">
             <p class="text-sm font-semibold text-slate-100">TAG <span class="font-mono text-white">${hs.tag}</span> detectado</p>
             <p class="text-xs text-slate-400">Sin registro asociado en el catálogo SAP.</p>
           </div>
@@ -979,45 +975,45 @@
 
       hs.items.forEach((item, idx) => {
         const card = document.createElement("div");
-        card.className = "rounded-lg border border-surface-700 bg-surface-950 p-3.5 space-y-2.5";
+        card.className = "rounded-lg border border-[#2e3644] bg-surface-950 p-3.5 space-y-2.5";
         card.innerHTML = `
           ${hs.items.length > 1 ? `<div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Registro SAP #${idx + 1}</div>` : ""}
-          <div class="flex items-center justify-between gap-3 bg-surface-900 border border-surface-700 rounded-md px-3 py-2">
+          <div class="flex items-center justify-between gap-3 bg-[#12161c] border border-[#2e3644] rounded-md px-3 py-2">
             <div>
               <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ubicación Bodega SAP</div>
               <div class="text-2xl font-bold font-mono text-white tracking-wider">${item.ubic}</div>
             </div>
-            <button onclick="copyValue('${item.ubic}', 'Ubicación Bodega SAP')" class="px-2.5 py-1.5 rounded bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition shrink-0">
+            <button onclick="copyValue('${item.ubic}', 'Ubicación Bodega SAP')" class="px-2.5 py-1.5 rounded bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 transition shrink-0">
               Copiar
             </button>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2 bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="col-span-2 bg-[#12161c] border border-[#2e3644] rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[10px] uppercase tracking-wider text-slate-400">N° Parte Bobst (SAM)</div>
                 <div class="font-mono text-xs font-semibold text-slate-100 truncate">${item.sam}</div>
               </div>
               <button onclick="copyValue('${item.sam}', 'Código SAM')" class="text-slate-400 hover:text-white text-[11px] shrink-0">Copiar</button>
             </div>
-            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 text-center">
+            <div class="bg-[#12161c] border border-[#2e3644] rounded-md px-2.5 py-2 text-center">
               <div class="text-[10px] uppercase tracking-wider text-slate-400">Stock</div>
               <div class="font-mono text-xl font-bold leading-tight ${item.stock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${item.stock}</div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="bg-[#12161c] border border-[#2e3644] rounded-md px-2.5 py-2 flex items-center justify-between gap-2">
               <div>
                 <div class="text-[10px] uppercase tracking-wider text-slate-400">Material SAP</div>
                 <div class="font-mono text-xs font-semibold text-white">${item.sap}</div>
               </div>
               <button onclick="copyValue('${item.sap}', 'Material SAP')" class="text-slate-400 hover:text-white text-[11px]">Copiar</button>
             </div>
-            <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2">
+            <div class="bg-[#12161c] border border-[#2e3644] rounded-md px-2.5 py-2">
               <div class="text-[10px] uppercase tracking-wider text-slate-400">Folio</div>
               <div class="font-mono text-xs text-slate-200">${item.folio}</div>
             </div>
           </div>
-          <div class="bg-surface-900 border border-surface-700 rounded-md px-2.5 py-2">
+          <div class="bg-[#12161c] border border-[#2e3644] rounded-md px-2.5 py-2">
             <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Descripción SAP</div>
             <div class="font-mono text-xs text-slate-200 break-words">${item.desc}</div>
           </div>
@@ -1075,21 +1071,15 @@
         document.getElementById(emptyId).classList.add("hidden");
         document.getElementById("activeSheetTitle").textContent = file.name;
         document.getElementById("activeSheetMeta").textContent = "Imagen local";
-        saveImageToCache(`local_${currentSheet}`, e.target.result);
       };
       reader.readAsDataURL(file);
       event.target.value = "";
     }
 
     // =========================================================================
-    // DETECCIÓN DE TAGS CON GEMINI VISION
+    // DETECCIÓN DE TAGS CON IA (vía doPost Apps Script)
     // =========================================================================
     async function detectTagsWithGemini() {
-      if (!DRIVE_API_URL || DRIVE_API_URL === "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
-        showToast("Configura DRIVE_API_URL para usar la IA.");
-        return;
-      }
-
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
 
@@ -1120,7 +1110,7 @@
         const mimeMatch = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
         if (!mimeMatch) throw new Error("Formato de imagen no compatible.");
 
-        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico, incluyendo textos orientados en VERTICAL o rotados 90°. Omite los textos del cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' y 'box_2d' [ymin, xmin, ymax, xmax] de 0 a 1000.";
+        const prompt = "Detecta TODOS los TAGs o códigos de componentes eléctricos/mecánicos visibles en este plano técnico, incluyendo textos orientados en VERTICAL o rotados 90°. Omite el cajetín inferior. Devuelve un array JSON donde cada elemento tenga 'tag' y 'box_2d' [ymin, xmin, ymax, xmax] de 0 a 1000.";
 
         const payload = {
           contents: [{
@@ -1210,21 +1200,23 @@
     });
 
     // =========================================================================
-    // SINCRONIZACIÓN CON DRIVE + FALLBACK OFFLINE
+    // SINCRONIZACIÓN CON DRIVE + FALLBACK OFFLINE + DIFF AUTOMÁTICO
     // =========================================================================
     async function loadFromDrive(notify = false) {
-      if (!DRIVE_API_URL || DRIVE_API_URL === "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
-        setConnectionStatus("Local", "bg-slate-500");
-        if (notify) showToast("Pega tu URL de Apps Script en DRIVE_API_URL.");
-        return;
-      }
-
       const btn = document.getElementById("syncDriveBtn");
       const label = document.getElementById("syncDriveLabel");
       if (btn) btn.disabled = true;
       if (label) label.textContent = "Sincronizando...";
 
       try {
+        let prevPlanos = [];
+        try {
+          const prevRaw = localStorage.getItem(CACHE_LIST_KEY);
+          if (prevRaw) prevPlanos = JSON.parse(prevRaw);
+        } catch {}
+        const prevMap = new Map();
+        prevPlanos.forEach(p => { if (p && p.id) prevMap.set(p.id, p); });
+
         const res = await fetch(DRIVE_API_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -1238,6 +1230,8 @@
         if (notify) {
           showToast(`Drive sincronizado: ${drivePlanos.length} plano(s).`);
         }
+
+        syncMissingOrChangedImages(drivePlanos, prevMap);
       } catch (err) {
         console.warn("Sin conexión a Drive, usando caché local:", err);
         const cached = localStorage.getItem(CACHE_LIST_KEY);
@@ -1255,6 +1249,37 @@
       } finally {
         if (btn) btn.disabled = false;
         if (label) label.textContent = "Sincronizar con Drive";
+      }
+    }
+
+    async function syncMissingOrChangedImages(planos, prevMap) {
+      let updatedCount = 0;
+      for (const plano of planos) {
+        if (!plano || !plano.id) continue;
+        const prev = prevMap.get(plano.id);
+        const prevHsLen = prev && Array.isArray(prev.hotspots) ? prev.hotspots.length : -1;
+        const currHsLen = Array.isArray(plano.hotspots) ? plano.hotspots.length : 0;
+        const metadataChanged = !prev || prev.nombre !== plano.nombre || prevHsLen !== currHsLen;
+        const cachedDataUrl = await getImageFromCache(plano.id);
+
+        if (!cachedDataUrl || metadataChanged) {
+          try {
+            const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
+            if (proxyRes.ok) {
+              const proxyData = await proxyRes.json();
+              if (proxyData.ok && proxyData.dataUrl) {
+                await saveImageToCache(plano.id, proxyData.dataUrl);
+                updatedCount++;
+              }
+            }
+          } catch (e) {
+            console.warn(`No se pudo cachear ${plano.nombre}:`, e);
+          }
+        }
+      }
+      if (updatedCount > 0) {
+        updateCacheCount();
+        showToast(`Caché actualizado: ${updatedCount} plano(s) nuevo(s) o modificado(s).`);
       }
     }
 
@@ -1283,7 +1308,6 @@
       }
       renderHotspots("page10");
 
-      // 1. Intentar abrir primero desde IndexedDB (instantáneo y offline)
       const cachedDataUrl = plano.id ? await getImageFromCache(plano.id) : null;
       if (cachedDataUrl) {
         imgEl.src = cachedDataUrl;
@@ -1292,12 +1316,11 @@
         return;
       }
 
-      // 2. Mostrar desde Drive y cachear en segundo plano vía base64
       imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
       imgEl.classList.remove("hidden");
       emptyEl.classList.add("hidden");
 
-      if (plano.id && DRIVE_API_URL !== "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
+      if (plano.id && DRIVE_API_URL) {
         try {
           const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
           if (proxyRes.ok) {
@@ -1313,9 +1336,13 @@
       }
     }
 
-    // Inicialización: SIEMPRE arranca en la pantalla de inicio
+    // =========================================================================
+    // INICIALIZACIÓN: portada visible y zonas de botones apagadas por defecto
+    // =========================================================================
     window.addEventListener("load", () => {
-      document.getElementById("toggleHighlightCheck").checked = highlightMode;
+      highlightMode = false;
+      document.getElementById("toggleHighlightCheck").checked = false;
+      document.getElementById("sheetStage").classList.remove("show-hotspots");
       renderHotspots("page6");
       renderHotspots("page10");
       renderDriveTree();
