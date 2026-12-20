@@ -345,7 +345,7 @@
     // =========================================================================
     // CONFIGURACIÓN Y ESTADO
     // =========================================================================
-    const DRIVE_API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+    const DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbxB3ejW6iSBLQQVwb33JIHrC_pRj3jErH5hvNTCzg_K5SrLdGc_vfGlRJ2okG6qFpiddw/exec";
     const CACHE_LIST_KEY = "bobst_drive_planos_v1";
     const IDB_NAME = "bobst_planos_cache_db";
     const IDB_STORE = "images";
@@ -883,11 +883,6 @@
     // DETECCIÓN DE TAGS CON GEMINI VISION (vía Apps Script doPost)
     // =========================================================================
     async function detectTagsWithGemini() {
-      if (DRIVE_API_URL.includes("PEGA_AQUI")) {
-        showToast("Configura DRIVE_API_URL en index.html primero.");
-        return;
-      }
-
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
 
@@ -1010,11 +1005,6 @@
     // SINCRONIZACIÓN CON DRIVE + FALLBACK OFFLINE
     // =========================================================================
     async function loadFromDrive() {
-      if (DRIVE_API_URL.includes("PEGA_AQUI")) {
-        showToast("Modo vista previa: pega tu DRIVE_API_URL para conectar.");
-        return;
-      }
-
       const btn = document.getElementById("syncDriveBtn");
       const label = document.getElementById("syncDriveLabel");
       if (btn) btn.disabled = true;
@@ -1032,7 +1022,7 @@
         setConnectionStatus("Drive", "bg-emerald-400");
 
         if (drivePlanos.length > 0) {
-          selectDriveSheet(0);
+          await selectDriveSheet(0);
           showToast(`Drive sincronizado: ${drivePlanos.length} plano(s).`);
         } else {
           showToast("Drive conectado (0 imágenes en Planos).");
@@ -1045,7 +1035,7 @@
             drivePlanos = JSON.parse(cached);
             renderDriveTree();
             setConnectionStatus("Offline", "bg-amber-400");
-            if (drivePlanos.length > 0) selectDriveSheet(0);
+            if (drivePlanos.length > 0) await selectDriveSheet(0);
             showToast("Sin conexión: usando planos en caché.");
             return;
           } catch {}
@@ -1065,11 +1055,6 @@
       switchSheet("page10");
       document.getElementById("activeSheetTitle").textContent = plano.nombre;
       document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
-
-      if (String(plano.id || "").startsWith("demo_")) {
-        showToast(`Vista previa: ${plano.nombre}`);
-        return;
-      }
 
       const imgEl = document.getElementById("imgPage10");
       const emptyEl = document.getElementById("emptyPage10");
@@ -1096,13 +1081,14 @@
       imgEl.classList.remove("hidden");
       emptyEl.classList.add("hidden");
 
-      if (plano.id && !DRIVE_API_URL.includes("PEGA_AQUI")) {
+      if (plano.id) {
         try {
           const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
           if (proxyRes.ok) {
             const proxyData = await proxyRes.json();
             if (proxyData.ok && proxyData.dataUrl) {
               await saveImageToCache(plano.id, proxyData.dataUrl);
+              imgEl.src = proxyData.dataUrl;
             }
           }
         } catch (e) {
@@ -1118,6 +1104,7 @@
       renderHotspots("page10");
       renderDriveTree();
       updateCacheCount();
+      loadFromDrive();
     });
   </script>
 </body>
