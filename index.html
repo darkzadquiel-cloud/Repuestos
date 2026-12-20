@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
-  <title>Planos Interactivos</title>
+  <title>Planos Interactivos — Smurfit Westrock</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -17,11 +17,11 @@
           },
           colors: {
             surface: {
-              950: '#0d0f12',
-              900: '#14171c',
-              850: '#1b1f26',
-              800: '#232830',
-              700: '#313742',
+              950: '#0b0e12',
+              900: '#12161c',
+              850: '#181d25',
+              800: '#202630',
+              700: '#2e3644',
             }
           }
         }
@@ -30,10 +30,21 @@
   </script>
   <style>
     body {
-      background-color: #0d0f12;
+      background-color: #0b0e12;
       color: #e2e8f0;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
+    }
+
+    /* Fondo estilo blueprint sobrio para la pantalla de inicio */
+    .blueprint-bg {
+      background-color: #0c1219;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
     }
 
     /* Contenedor principal del plano adaptado a la orientación real */
@@ -92,7 +103,7 @@
       bottom: calc(100% + 4px);
       left: 50%;
       transform: translateX(-50%);
-      background: #14171c;
+      background: #12161c;
       color: #f8fafc;
       border: 1px solid #475569;
       font-family: 'JetBrains Mono', monospace;
@@ -125,12 +136,12 @@
 
     /* Scrollbar oscuro y discreto */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #14171c; }
-    ::-webkit-scrollbar-thumb { background: #313742; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: #12161c; }
+    ::-webkit-scrollbar-thumb { background: #2e3644; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col font-sans selection:bg-slate-600/40">
+<body class="h-screen w-screen flex flex-col font-sans selection:bg-sky-500/30">
 
   <!-- Barra superior mínima (h-12) -->
   <header class="h-12 bg-surface-900 border-b border-surface-700 px-3 flex items-center justify-between gap-3 shrink-0 z-30">
@@ -140,21 +151,45 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
-      <div class="min-w-0 leading-tight">
-        <div id="activeSheetTitle" class="text-sm font-semibold text-slate-100 truncate">Vista General Máquina (Pág. 10)</div>
-        <div id="activeSheetMeta" class="text-[10px] font-mono text-slate-400 truncate">SAM38751M00C · Local</div>
-      </div>
+
+      <!-- Logo compacto en barra -->
+      <button onclick="showHomeScreen()" title="Volver a Inicio" class="flex items-center gap-2 min-w-0 hover:opacity-90 transition">
+        <svg class="w-7 h-5 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="74" height="50" rx="16" stroke="#00A8E8" stroke-width="6"/>
+          <path d="M16 18L56 26L16 32L56 38L16 42" stroke="#00A8E8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="hidden sm:block text-left leading-none border-r border-surface-700 pr-2.5 shrink-0">
+          <div class="text-[11px] font-bold text-slate-100">Smurfit</div>
+          <div class="text-[11px] font-bold text-slate-100">Westrock</div>
+        </div>
+        <div class="min-w-0 text-left leading-tight">
+          <div id="activeSheetTitle" class="text-sm font-semibold text-slate-100 truncate">Planos Interactivos</div>
+          <div id="activeSheetMeta" class="text-[10px] font-mono text-slate-400 truncate hidden">Inicio</div>
+        </div>
+      </button>
     </div>
 
+    <!-- Pastillas de estado y controles de zoom -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- Indicador de estado (Local / Drive / Offline) -->
-      <span id="connIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+      <button id="btnBackHome" onclick="showHomeScreen()" class="hidden px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] font-medium text-slate-200 transition">
+        Inicio
+      </button>
+
+      <span id="connIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 px-2 py-1 rounded bg-surface-950 border border-surface-700">
         <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
         <span id="connText">Local</span>
       </span>
 
-      <!-- Controles de zoom -->
-      <div class="flex items-center bg-surface-950 border border-surface-700 rounded-md overflow-hidden">
+      <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+        <span id="headerCacheText">Caché: 0</span>
+      </span>
+
+      <span class="hidden lg:inline-flex items-center text-[11px] font-medium text-slate-300 px-2 py-1 rounded bg-surface-950 border border-surface-700">
+        Planta Lampa
+      </span>
+
+      <!-- Controles de zoom visibles solo en el visor -->
+      <div id="zoomControls" class="hidden flex items-center bg-surface-950 border border-surface-700 rounded-md overflow-hidden">
         <button onclick="changeZoom(-0.2)" title="Alejar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">−</button>
         <button onclick="resetZoom()" id="zoomLabel" title="Restablecer 100%" class="px-2 py-1 text-xs font-mono text-slate-200 hover:bg-surface-800 border-x border-surface-700 min-w-[48px] text-center">100%</button>
         <button onclick="changeZoom(0.2)" title="Acercar" class="px-2.5 py-1 text-slate-300 hover:bg-surface-800 font-mono text-sm">+</button>
@@ -185,7 +220,7 @@
 
     <!-- Contenido Pestaña: Planos -->
     <div id="menuPanelPlanos" class="flex-1 overflow-y-auto p-3 space-y-4">
-      <!-- Láminas locales base -->
+      <!-- Láminas base -->
       <div>
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1.5 mb-1.5">Láminas base</div>
         <div class="space-y-1">
@@ -193,20 +228,22 @@
             <span class="truncate">Tablero Eléctrico (Pág. 6)</span>
             <span class="text-[10px] font-mono text-slate-500 shrink-0 ml-2">Local</span>
           </button>
-          <button id="itemPage10" onclick="selectLocalSheet('page10')" class="w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between">
+          <button id="itemPage10" onclick="selectLocalSheet('page10')" class="w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between">
             <span class="truncate">Vista General Máquina (Pág. 10)</span>
-            <span class="text-[10px] font-mono text-slate-400 shrink-0 ml-2">Local</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0 ml-2">Local</span>
           </button>
         </div>
       </div>
 
-      <!-- Árbol dinámico desde Google Drive -->
+      <!-- Árbol dinámico desde Google Drive (sin carpetas ficticias) -->
       <div>
         <div class="flex items-center justify-between px-1.5 mb-1.5">
           <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Carpetas de Drive</span>
           <span id="driveCountLabel" class="text-[10px] font-mono text-slate-500">0</span>
         </div>
-        <div id="driveTreeContainer" class="space-y-0.5 text-xs text-slate-300"></div>
+        <div id="driveTreeContainer" class="space-y-0.5 text-xs text-slate-300">
+          <p class="text-[11px] text-slate-500 px-1.5 py-2">Sincroniza con Drive desde Configuración para ver las carpetas.</p>
+        </div>
       </div>
     </div>
 
@@ -214,10 +251,10 @@
     <div id="menuPanelConfig" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
       <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
 
-      <!-- Grupo: Sincronización y archivos -->
+      <!-- Grupo: Datos y Drive -->
       <div class="space-y-1.5">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Datos y Drive</div>
-        <button id="syncDriveBtn" onclick="loadFromDrive()" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
+        <button id="syncDriveBtn" onclick="loadFromDrive(true)" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
           <span id="syncDriveLabel">Sincronizar con Drive</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -265,7 +302,7 @@
           Limpiar caché de imágenes
         </button>
         <p class="text-[10px] text-slate-500 px-1 leading-relaxed">
-          Las imágenes sincronizadas desde Drive se almacenan en IndexedDB para operar sin internet o con mala señal.
+          Las imágenes abiertas desde Drive se guardan en IndexedDB para operar sin internet o con mala señal.
         </p>
       </div>
 
@@ -275,8 +312,119 @@
     </div>
   </aside>
 
-  <!-- Área principal del plano -->
-  <main class="flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950" id="canvasViewport">
+  <!-- =========================================================
+       PANTALLA DE INICIO (SIEMPRE VISIBLE AL ARRANCAR)
+       ========================================================= -->
+  <section id="homeScreen" class="flex-1 overflow-y-auto blueprint-bg flex flex-col justify-between relative">
+    <!-- Líneas esquemáticas SVG sutiles -->
+    <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#93c5fd" stroke-width="1">
+      <rect x="60" y="420" width="260" height="190"/>
+      <rect x="90" y="450" width="120" height="130"/>
+      <circle cx="265" cy="515" r="32"/>
+      <circle cx="265" cy="515" r="14"/>
+      <line x1="20" y1="515" x2="350" y2="515" stroke-dasharray="6 4"/>
+      <rect x="860" y="90" width="280" height="170"/>
+      <line x1="890" y1="120" x2="1110" y2="120"/>
+      <line x1="890" y1="160" x2="1040" y2="160"/>
+      <circle cx="1070" cy="195" r="36"/>
+      <circle cx="1070" cy="195" r="12"/>
+      <circle cx="130" cy="130" r="24"/>
+      <line x1="96" y1="130" x2="164" y2="130"/>
+      <line x1="130" y1="96" x2="130" y2="164"/>
+    </svg>
+
+    <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
+      <!-- Logo corporativo (soporta SW_LOGO_2COL.png con fallback SVG) -->
+      <div class="flex items-center justify-center mb-5">
+        <img src="SW_LOGO_2COL.png" alt="Smurfit Westrock"
+             class="h-14 sm:h-16 object-contain hidden"
+             onload="this.classList.remove('hidden'); document.getElementById('fallbackHeroLogo').classList.add('hidden');"
+             onerror="this.classList.add('hidden'); document.getElementById('fallbackHeroLogo').classList.remove('hidden');" />
+        <div id="fallbackHeroLogo" class="flex items-center gap-3.5">
+          <svg class="w-16 h-12 sm:w-20 sm:h-14 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="74" height="50" rx="16" stroke="#00A8E8" stroke-width="5.5"/>
+            <path d="M16 18L56 26L16 32L56 38L16 42" stroke="#00A8E8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="text-left leading-none">
+            <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Smurfit</div>
+            <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Westrock</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Título y subtítulo -->
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight text-center mb-2">
+        PLANOS INTERACTIVOS
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 text-center mb-4">
+        Visor de Planos &amp; Catálogo de Repuestos SAP
+      </p>
+
+      <!-- Etiquetas de estado -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">PWA OFFLINE READY</span>
+        <span class="text-slate-600 text-xs">·</span>
+        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">DRIVE SYNC</span>
+        <span class="text-slate-600 text-xs">·</span>
+        <span class="px-2.5 py-0.5 rounded border border-surface-700 bg-surface-900/80 text-[10px] font-mono uppercase tracking-wider text-slate-300">BASE SAP CONECTADA</span>
+      </div>
+
+      <!-- Botón principal EXPLORAR PLANOS -->
+      <button onclick="openMenuTab('planos')" class="w-full max-w-md group px-6 py-4 rounded-xl bg-surface-900/90 hover:bg-surface-850 border border-sky-400/35 hover:border-sky-400/70 transition flex items-center gap-4 text-left shadow-xl mb-8">
+        <div class="w-12 h-12 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-base font-bold text-white tracking-wide group-hover:text-sky-300 transition">EXPLORAR PLANOS</div>
+          <div class="text-xs text-slate-400">Acceder al árbol de carpetas y láminas</div>
+          <div id="homeDriveCountBadge" class="inline-block mt-1.5 px-2 py-0.5 rounded bg-surface-950 border border-surface-700 text-[10px] font-mono text-slate-300">0 láminas en Drive</div>
+        </div>
+      </button>
+
+      <!-- 3 Tarjetas compactas de acceso rápido -->
+      <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="openLastSheet()" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+            <span class="text-xs font-semibold text-white">Último Plano Abierto</span>
+          </div>
+          <p id="lastOpenedLabel" class="text-[11px] text-slate-400 truncate">Vista General Máquina · Pág. 10</p>
+        </button>
+
+        <button onclick="loadFromDrive(true)" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+          <div class="flex items-center gap-2 mb-1">
+            <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span class="text-xs font-semibold text-white">Sincronizar Drive</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Actualizar datos y coordenadas</p>
+        </button>
+
+        <button onclick="openMenuTab('config')" class="p-4 rounded-lg bg-surface-900/85 hover:bg-surface-850 border border-surface-700 hover:border-slate-500 transition text-left">
+          <div class="flex items-center gap-2 mb-1">
+            <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="text-xs font-semibold text-white">Configuración &amp; IA</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Detección de TAGs por Gemini Vision</p>
+        </button>
+      </div>
+    </div>
+
+    <footer class="relative z-10 px-4 py-3 text-center text-[11px] text-slate-500 font-mono border-t border-surface-700/40 bg-surface-950/60">
+      Smurfit Westrock · Área de Mantenimiento · Componentes SAP Indexados
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       ÁREA PRINCIPAL DEL VISOR DE PLANOS
+       ========================================================= -->
+  <main class="hidden flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950" id="canvasViewport">
     <div id="sheetStage" class="sheet-wrapper show-hotspots rounded-sm overflow-hidden">
 
       <!-- LÁMINA 1: PÁGINA 6 -->
@@ -292,7 +440,6 @@
             Cargar imagen local
           </button>
         </div>
-        <!-- Capa de hotspots siempre visible sobre la vista previa -->
         <div id="hotspotsPage6" class="absolute inset-0"></div>
       </div>
 
@@ -304,12 +451,11 @@
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden');" />
         <div id="emptyPage10" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface-900 text-slate-300 border border-dashed border-surface-700 m-3 rounded-lg">
           <p class="text-sm font-semibold text-slate-100 mb-1">Lámina 10 — Vista General Máquina (SAM38751M00C)</p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen local o abre el menú lateral. Las zonas de botones están activas para probar el modal de repuestos SAP.</p>
+          <p class="text-xs text-slate-400 mb-4 max-w-md">Sube tu imagen local o sincroniza con Drive. Las zonas de botones están activas para probar el modal de repuestos SAP.</p>
           <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-slate-100 transition z-30">
             Cargar imagen local
           </button>
         </div>
-        <!-- Capa de hotspots siempre visible sobre la vista previa -->
         <div id="hotspotsPage10" class="absolute inset-0"></div>
       </div>
 
@@ -337,28 +483,78 @@
 
   <!-- Toast de notificación -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-md bg-surface-850 border border-surface-700 text-slate-100 text-xs font-mono shadow-xl flex items-center gap-2">
-    <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
     <span id="toastText">Listo</span>
   </div>
 
   <script>
     // =========================================================================
     // CONFIGURACIÓN Y ESTADO
+    // Reemplaza PEGA_AQUI_TU_URL_APPS_SCRIPT por tu Web App /exec al desplegar
     // =========================================================================
-    const DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbxB3ejW6iSBLQQVwb33JIHrC_pRj3jErH5hvNTCzg_K5SrLdGc_vfGlRJ2okG6qFpiddw/exec";
+    const DRIVE_API_URL = "PEGA_AQUI_TU_URL_APPS_SCRIPT";
     const CACHE_LIST_KEY = "bobst_drive_planos_v1";
+    const LAST_SHEET_KEY = "bobst_last_sheet_v1";
     const IDB_NAME = "bobst_planos_cache_db";
     const IDB_STORE = "images";
 
-    // Sin carpetas ficticias: se llena dinámicamente desde Google Drive al sincronizar
     let drivePlanos = [];
-
     let currentSheet = "page10";
     let highlightMode = true;
     let zoomLevel = 1;
 
     // =========================================================================
-    // CACHÉ OFFLINE EN INDEXEDDB (imágenes de planos)
+    // NAVEGACIÓN ENTRE INICIO Y VISOR
+    // =========================================================================
+    function showHomeScreen() {
+      document.getElementById("homeScreen").classList.remove("hidden");
+      document.getElementById("canvasViewport").classList.add("hidden");
+      document.getElementById("zoomControls").classList.add("hidden");
+      document.getElementById("btnBackHome").classList.add("hidden");
+      document.getElementById("activeSheetTitle").textContent = "Planos Interactivos";
+      document.getElementById("activeSheetMeta").classList.add("hidden");
+    }
+
+    function showViewerScreen() {
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("canvasViewport").classList.remove("hidden");
+      document.getElementById("zoomControls").classList.remove("hidden");
+      document.getElementById("btnBackHome").classList.remove("hidden");
+      document.getElementById("activeSheetMeta").classList.remove("hidden");
+    }
+
+    function openMenuTab(tab) {
+      switchMenuTab(tab);
+      toggleDrawer(true);
+    }
+
+    function saveLastSheet(info) {
+      try {
+        localStorage.setItem(LAST_SHEET_KEY, JSON.stringify(info));
+        document.getElementById("lastOpenedLabel").textContent = info.label || "Vista General Máquina · Pág. 10";
+      } catch {}
+    }
+
+    function openLastSheet() {
+      try {
+        const raw = localStorage.getItem(LAST_SHEET_KEY);
+        if (raw) {
+          const info = JSON.parse(raw);
+          if (info.type === "drive" && typeof info.idx === "number" && drivePlanos[info.idx]) {
+            selectDriveSheet(info.idx);
+            return;
+          }
+          if (info.type === "local" && info.key) {
+            selectLocalSheet(info.key);
+            return;
+          }
+        }
+      } catch {}
+      selectLocalSheet("page10");
+    }
+
+    // =========================================================================
+    // CACHÉ OFFLINE EN INDEXEDDB
     // =========================================================================
     function openCacheDB() {
       return new Promise((resolve, reject) => {
@@ -413,6 +609,7 @@
           req.onerror = () => resolve(0);
         });
         document.getElementById("cacheStatusText").textContent = `${count} ${count === 1 ? "imagen" : "imágenes"}`;
+        document.getElementById("headerCacheText").textContent = `Caché: ${count}`;
       } catch {
         document.getElementById("cacheStatusText").textContent = "No disp.";
       }
@@ -591,6 +788,7 @@
     function renderDriveTree() {
       const container = document.getElementById("driveTreeContainer");
       document.getElementById("driveCountLabel").textContent = String(drivePlanos.length);
+      document.getElementById("homeDriveCountBadge").textContent = `${drivePlanos.length} ${drivePlanos.length === 1 ? "lámina" : "láminas"} en Drive`;
 
       if (!drivePlanos.length) {
         container.innerHTML = `<p class="text-[11px] text-slate-500 px-1.5 py-2">Sincroniza con Drive desde Configuración para ver las carpetas.</p>`;
@@ -709,12 +907,15 @@
 
     function selectLocalSheet(sheetKey) {
       switchSheet(sheetKey);
+      showViewerScreen();
       if (sheetKey === "page6") {
         document.getElementById("activeSheetTitle").textContent = "Tablero Eléctrico (Pág. 6)";
         document.getElementById("activeSheetMeta").textContent = "SAM38751M00A · Local";
+        saveLastSheet({ type: "local", key: "page6", label: "Tablero Eléctrico · Pág. 6" });
       } else {
         document.getElementById("activeSheetTitle").textContent = "Vista General Máquina (Pág. 10)";
         document.getElementById("activeSheetMeta").textContent = "SAM38751M00C · Local";
+        saveLastSheet({ type: "local", key: "page10", label: "Vista General Máquina · Pág. 10" });
       }
       toggleDrawer(false);
     }
@@ -850,7 +1051,7 @@
       document.getElementById("toastText").textContent = message;
       toast.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
     }
 
     document.addEventListener("keydown", (e) => {
@@ -865,6 +1066,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        showViewerScreen();
         const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
         const emptyId = currentSheet === "page6" ? "emptyPage6" : "emptyPage10";
         const imgEl = document.getElementById(imgId);
@@ -880,14 +1082,19 @@
     }
 
     // =========================================================================
-    // DETECCIÓN DE TAGS CON GEMINI VISION (vía Apps Script doPost)
+    // DETECCIÓN DE TAGS CON GEMINI VISION
     // =========================================================================
     async function detectTagsWithGemini() {
+      if (!DRIVE_API_URL || DRIVE_API_URL === "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
+        showToast("Configura DRIVE_API_URL para usar la IA.");
+        return;
+      }
+
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
 
       if (!imgEl || !imgEl.src || imgEl.classList.contains("hidden")) {
-        showToast("Primero carga una imagen real o sincroniza Drive.");
+        showToast("Primero abre un plano o sincroniza con Drive.");
         return;
       }
 
@@ -971,6 +1178,7 @@
         HOTSPOTS[currentSheet] = mapped;
         renderHotspots(currentSheet);
         toggleHighlight(true);
+        showViewerScreen();
         showToast(`${mapped.length} TAGs detectados.`);
       } catch (err) {
         console.error(err);
@@ -1004,7 +1212,13 @@
     // =========================================================================
     // SINCRONIZACIÓN CON DRIVE + FALLBACK OFFLINE
     // =========================================================================
-    async function loadFromDrive() {
+    async function loadFromDrive(notify = false) {
+      if (!DRIVE_API_URL || DRIVE_API_URL === "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
+        setConnectionStatus("Local", "bg-slate-500");
+        if (notify) showToast("Pega tu URL de Apps Script en DRIVE_API_URL.");
+        return;
+      }
+
       const btn = document.getElementById("syncDriveBtn");
       const label = document.getElementById("syncDriveLabel");
       if (btn) btn.disabled = true;
@@ -1021,11 +1235,8 @@
         renderDriveTree();
         setConnectionStatus("Drive", "bg-emerald-400");
 
-        if (drivePlanos.length > 0) {
-          await selectDriveSheet(0);
+        if (notify) {
           showToast(`Drive sincronizado: ${drivePlanos.length} plano(s).`);
-        } else {
-          showToast("Drive conectado (0 imágenes en Planos).");
         }
       } catch (err) {
         console.warn("Sin conexión a Drive, usando caché local:", err);
@@ -1035,13 +1246,12 @@
             drivePlanos = JSON.parse(cached);
             renderDriveTree();
             setConnectionStatus("Offline", "bg-amber-400");
-            if (drivePlanos.length > 0) await selectDriveSheet(0);
-            showToast("Sin conexión: usando planos en caché.");
+            if (notify) showToast("Sin conexión: usando planos en caché.");
             return;
           } catch {}
         }
         setConnectionStatus("Local", "bg-slate-500");
-        showToast("Sin conexión con Drive.");
+        if (notify) showToast("Sin conexión con Drive.");
       } finally {
         if (btn) btn.disabled = false;
         if (label) label.textContent = "Sincronizar con Drive";
@@ -1049,15 +1259,19 @@
     }
 
     async function selectDriveSheet(indexStr) {
-      const plano = drivePlanos[Number(indexStr)];
+      const idx = Number(indexStr);
+      const plano = drivePlanos[idx];
       if (!plano) return;
 
       switchSheet("page10");
-      document.getElementById("activeSheetTitle").textContent = plano.nombre;
-      document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
+      showViewerScreen();
 
       const imgEl = document.getElementById("imgPage10");
       const emptyEl = document.getElementById("emptyPage10");
+
+      document.getElementById("activeSheetTitle").textContent = plano.nombre;
+      document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
+      saveLastSheet({ type: "drive", idx, label: plano.nombre });
 
       if (Array.isArray(plano.hotspots) && plano.hotspots.length > 0) {
         HOTSPOTS.page10 = plano.hotspots.map(h => ({
@@ -1069,6 +1283,7 @@
       }
       renderHotspots("page10");
 
+      // 1. Intentar abrir primero desde IndexedDB (instantáneo y offline)
       const cachedDataUrl = plano.id ? await getImageFromCache(plano.id) : null;
       if (cachedDataUrl) {
         imgEl.src = cachedDataUrl;
@@ -1077,11 +1292,12 @@
         return;
       }
 
+      // 2. Mostrar desde Drive y cachear en segundo plano vía base64
       imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
       imgEl.classList.remove("hidden");
       emptyEl.classList.add("hidden");
 
-      if (plano.id) {
+      if (plano.id && DRIVE_API_URL !== "PEGA_AQUI_TU_URL_APPS_SCRIPT") {
         try {
           const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
           if (proxyRes.ok) {
@@ -1097,14 +1313,24 @@
       }
     }
 
-    // Inicialización al cargar
+    // Inicialización: SIEMPRE arranca en la pantalla de inicio
     window.addEventListener("load", () => {
       document.getElementById("toggleHighlightCheck").checked = highlightMode;
       renderHotspots("page6");
       renderHotspots("page10");
       renderDriveTree();
       updateCacheCount();
-      loadFromDrive();
+
+      try {
+        const rawLast = localStorage.getItem(LAST_SHEET_KEY);
+        if (rawLast) {
+          const info = JSON.parse(rawLast);
+          if (info.label) document.getElementById("lastOpenedLabel").textContent = info.label;
+        }
+      } catch {}
+
+      showHomeScreen();
+      loadFromDrive(false);
     });
   </script>
 </body>
