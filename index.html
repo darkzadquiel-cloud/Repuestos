@@ -59,8 +59,9 @@
       position: relative;
       background: #12161c;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
-      transform-origin: top center;
-      transition: transform 0.16s ease-out;
+      margin: auto;
+      flex-shrink: 0;
+      transition: width 0.16s ease-out, max-width 0.16s ease-out;
     }
 
     .sheet-wrapper img {
@@ -250,21 +251,12 @@
 
     <!-- Panel Configuración -->
     <div id="menuPanelConfig" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
-      <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-
       <div class="space-y-1.5">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Datos y Drive</div>
         <button id="syncDriveBtn" onclick="loadFromDrive(true)" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
           <span id="syncDriveLabel">Sincronizar con Drive</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-        </button>
-
-        <button onclick="document.getElementById('imageFileInput').click(); toggleDrawer(false);" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-[#2e3644] text-xs font-medium text-slate-200 flex items-center justify-between transition">
-          <span>Cargar imagen local</span>
-          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
         </button>
       </div>
@@ -275,6 +267,13 @@
           <span id="aiScanLabel">Detectar TAGs con IA</span>
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </button>
+
+        <button onclick="startAddTagMode()" class="w-full px-3 py-2 rounded-md bg-surface-850 hover:bg-surface-800 border border-[#2e3644] text-xs font-medium text-slate-200 flex items-center justify-between transition">
+          <span>Agregar TAG manual</span>
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
         </button>
 
@@ -420,7 +419,15 @@
   <!-- =========================================================
        4. VISOR DE PLANOS (#canvasViewport, hidden al inicio)
        ========================================================= -->
-  <main id="canvasViewport" class="hidden flex-1 w-full overflow-auto p-2 sm:p-3 flex justify-center items-start bg-surface-950">
+  <!-- Barra discreta para modo Agregar TAG manual -->
+  <div id="addTagBanner" class="hidden w-full bg-sky-950/90 border-b border-sky-500/40 px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-sky-200 font-mono shrink-0 z-20">
+    <span>Modo agregar TAG: haz clic en el plano donde va el componente (ESC cancela)</span>
+    <button onclick="cancelAddTagMode()" class="px-2 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 border border-sky-500/40 text-[11px] font-sans font-medium text-sky-100 transition shrink-0">
+      Cancelar
+    </button>
+  </div>
+
+  <main id="canvasViewport" class="hidden flex-1 w-full overflow-auto p-2 sm:p-3 flex bg-surface-950">
     <div id="sheetStage" class="sheet-wrapper rounded-sm overflow-hidden">
 
       <!-- LÁMINA 1: PÁGINA 6 -->
@@ -431,10 +438,7 @@
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage6').classList.remove('hidden'); document.getElementById('hotspotsPage6').classList.add('hidden');" />
         <div id="emptyPage6" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#12161c] text-slate-300 border border-dashed border-[#2e3644] m-4 rounded-lg">
           <p class="text-sm font-semibold text-slate-100 mb-1">No se encontró <code class="font-mono text-sky-400">page_6.png</code></p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">Abre el menú lateral y sincroniza con Drive o carga una imagen local.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 transition">
-            Seleccionar imagen
-          </button>
+          <p class="text-xs text-slate-400 max-w-md">Abre el menú lateral y sincroniza con Drive para cargar los planos disponibles.</p>
         </div>
         <div id="hotspotsPage6" class="absolute inset-0 hidden"></div>
       </div>
@@ -447,10 +451,7 @@
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
         <div id="emptyPage10" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#12161c] text-slate-300 border border-dashed border-[#2e3644] m-4 rounded-lg">
           <p class="text-sm font-semibold text-slate-100 mb-1">No se encontró <code class="font-mono text-sky-400">image_c0ec24.png</code></p>
-          <p class="text-xs text-slate-400 mb-4 max-w-md">Abre el menú lateral y sincroniza con Drive o carga una imagen local.</p>
-          <button onclick="document.getElementById('imageFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 transition">
-            Seleccionar imagen
-          </button>
+          <p class="text-xs text-slate-400 max-w-md">Abre el menú lateral y sincroniza con Drive para cargar los planos disponibles.</p>
         </div>
         <div id="hotspotsPage10" class="absolute inset-0 hidden"></div>
       </div>
@@ -458,21 +459,24 @@
     </div>
   </main>
 
-  <!-- Modal SAP -->
-  <div id="sapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="handleBackdropClick(event)">
-    <div class="modal-animate bg-[#12161c] border border-[#2e3644] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-3.5 bg-surface-850 border-b border-[#2e3644] flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <h2 id="modalTagTitle" class="text-2xl font-bold font-mono text-white tracking-tight">TAG</h2>
-          <span id="modalStockBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            En Stock
-          </span>
-        </div>
-        <button onclick="closeModal()" aria-label="Cerrar" class="w-8 h-8 rounded-md bg-surface-800 hover:bg-surface-700 text-slate-300 hover:text-white flex items-center justify-center text-lg leading-none transition">&times;</button>
+  <!-- Modal para agregar TAG manual -->
+  <div id="addTagModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if (event.target.id === 'addTagModal') closeAddTagModal()">
+    <div class="modal-animate bg-[#12161c] border border-[#2e3644] rounded-xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-surface-850 border-b border-[#2e3644] flex items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold text-white">Agregar TAG manual</h3>
+        <button onclick="closeAddTagModal()" aria-label="Cerrar" class="w-7 h-7 rounded hover:bg-surface-800 text-slate-400 hover:text-white flex items-center justify-center text-lg leading-none">&times;</button>
       </div>
-      <div id="modalBody" class="p-4 space-y-3 overflow-y-auto"></div>
-      <div class="px-5 py-2.5 bg-surface-950 border-t border-[#2e3644] flex justify-end">
-        <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 text-xs font-semibold text-white transition">Cerrar</button>
+      <div class="p-4 space-y-3">
+        <p id="addTagCoordsLabel" class="text-[11px] font-mono text-slate-400">Posición: —</p>
+        <div>
+          <label for="addTagInput" class="block text-[11px] text-slate-300 mb-1">Código del TAG</label>
+          <input id="addTagInput" type="text" placeholder="Ej: KA3S, BQ1L, SQ2C"
+                 class="w-full px-3 py-2 rounded-md bg-surface-950 border border-[#2e3644] focus:border-sky-400 focus:outline-none text-sm font-mono uppercase text-white placeholder-slate-600" />
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-surface-950 border-t border-[#2e3644] flex justify-end gap-2">
+        <button onclick="closeAddTagModal()" class="px-3 py-1.5 rounded-md bg-surface-800 hover:bg-surface-700 text-xs font-medium text-slate-200 transition">Cancelar</button>
+        <button onclick="confirmAddManualTag()" class="px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">Agregar</button>
       </div>
     </div>
   </div>
@@ -498,11 +502,15 @@
     let currentSheet = "page10";
     let highlightMode = false;
     let zoomLevel = 1;
+    let baseMaxWidth = 1480;
+    let addTagMode = false;
+    let pendingTagCoords = null;
 
     // =========================================================================
     // NAVEGACIÓN ENTRE INICIO Y VISOR
     // =========================================================================
     function showHomeScreen() {
+      cancelAddTagMode();
       document.getElementById("homeScreen").classList.remove("hidden");
       document.getElementById("canvasViewport").classList.add("hidden");
       document.getElementById("zoomControls").classList.add("hidden");
@@ -933,8 +941,29 @@
     }
 
     function applyZoom() {
-      document.getElementById("sheetStage").style.transform = `scale(${zoomLevel})`;
+      const stage = document.getElementById("sheetStage");
+      const viewport = document.getElementById("canvasViewport");
+      if (!stage) return;
+
+      const availableWidth = viewport && viewport.clientWidth > 0
+        ? Math.max(320, viewport.clientWidth - 24)
+        : baseMaxWidth;
+      const baseWidth = Math.min(baseMaxWidth, availableWidth);
+      const targetWidth = Math.round(baseWidth * zoomLevel);
+
+      stage.style.transform = "none";
+      stage.style.width = `${targetWidth}px`;
+      stage.style.maxWidth = "none";
       document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    function syncSheetAspectRatio(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const stage = document.getElementById("sheetStage");
+      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
+      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+      baseMaxWidth = isPortrait ? 920 : 1480;
+      applyZoom();
     }
 
     function syncSheetAspectRatio(imgEl) {
@@ -1053,7 +1082,90 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeModal();
+        closeAddTagModal();
+        cancelAddTagMode();
         toggleDrawer(false);
+      }
+    });
+
+    // =========================================================================
+    // AGREGAR TAG MANUAL CON CRUCE AUTOMÁTICO SAP
+    // =========================================================================
+    function startAddTagMode() {
+      addTagMode = true;
+      toggleDrawer(false);
+      showViewerScreen();
+      document.getElementById("addTagBanner").classList.remove("hidden");
+      document.getElementById("sheetStage").style.cursor = "crosshair";
+      showToast("Haz clic en el plano donde va el TAG.");
+    }
+
+    function cancelAddTagMode() {
+      addTagMode = false;
+      pendingTagCoords = null;
+      const banner = document.getElementById("addTagBanner");
+      if (banner) banner.classList.add("hidden");
+      const stage = document.getElementById("sheetStage");
+      if (stage) stage.style.cursor = "";
+    }
+
+    function openAddTagModal(leftPct, topPct) {
+      pendingTagCoords = { leftPct, topPct };
+      document.getElementById("addTagCoordsLabel").textContent = `Posición: left ${leftPct}% · top ${topPct}%`;
+      const input = document.getElementById("addTagInput");
+      input.value = "";
+      document.getElementById("addTagModal").classList.remove("hidden");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAddTagModal() {
+      document.getElementById("addTagModal").classList.add("hidden");
+      pendingTagCoords = null;
+    }
+
+    function confirmAddManualTag() {
+      if (!pendingTagCoords) return;
+      const input = document.getElementById("addTagInput");
+      const cleanTag = String(input.value || "").trim().toUpperCase();
+      if (!cleanTag) {
+        showToast("Ingresa un código de TAG válido.");
+        input.focus();
+        return;
+      }
+
+      const width = 4.5;
+      const height = 2.5;
+      const left = Number(Math.max(0, Math.min(100 - width, pendingTagCoords.leftPct - width / 2)).toFixed(1));
+      const top = Number(Math.max(0, Math.min(100 - height, pendingTagCoords.topPct - height / 2)).toFixed(1));
+      const matchedItems = SAP_CATALOG[cleanTag] || [];
+
+      if (!Array.isArray(HOTSPOTS[currentSheet])) {
+        HOTSPOTS[currentSheet] = [];
+      }
+      HOTSPOTS[currentSheet].push({
+        tag: cleanTag,
+        left,
+        top,
+        width,
+        height,
+        items: matchedItems
+      });
+
+      renderHotspots(currentSheet);
+      closeAddTagModal();
+      cancelAddTagMode();
+
+      if (matchedItems.length > 0) {
+        showToast(`TAG ${cleanTag} agregado y cruzado con SAP (${matchedItems.length} reg.).`);
+      } else {
+        showToast(`TAG ${cleanTag} agregado (sin cruce SAP).`);
+      }
+    }
+
+    document.getElementById("addTagInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        confirmAddManualTag();
       }
     });
 
@@ -1192,6 +1304,13 @@
     }
 
     document.getElementById("sheetStage").addEventListener("click", (e) => {
+      if (addTagMode) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const leftPct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+        const topPct = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+        openAddTagModal(leftPct, topPct);
+        return;
+      }
       if (!e.shiftKey) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const leftPct = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
