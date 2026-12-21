@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <meta name="theme-color" content="#0b0e12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planos SW" />
   <title>Planos Interactivos — Smurfit Westrock</title>
+  <link id="pwaManifest" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
@@ -253,6 +258,20 @@
     <!-- Panel Configuración -->
     <div id="menuPanelConfig" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
       <div class="space-y-1.5">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Aplicación (PWA)</div>
+        <button id="installAppBtn" onclick="promptInstallApp()" class="hidden w-full px-3 py-2 rounded-md bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-semibold text-sky-200 flex items-center justify-between transition">
+          <span>Instalar app en el dispositivo</span>
+          <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+        </button>
+        <div id="pwaStatusRow" class="px-2.5 py-1.5 rounded-md bg-surface-950 border border-[#2e3644] text-[10px] font-mono text-slate-400 flex items-center justify-between">
+          <span>Versión instalable</span>
+          <span id="pwaStatusBadge" class="text-slate-300">Web</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 pt-2 border-t border-[#2e3644]/70">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Datos y Drive</div>
         <button id="syncDriveBtn" onclick="loadFromDrive(true)" class="w-full px-3 py-2 rounded-md bg-surface-800 hover:bg-surface-700 border border-[#2e3644] text-xs font-medium text-slate-100 flex items-center justify-between transition disabled:opacity-50">
           <span id="syncDriveLabel">Sincronizar con Drive</span>
@@ -1313,7 +1332,100 @@
       } catch {}
 
       loadFromDrive(false);
+      initPWA();
     });
+
+    // =========================================================================
+    // PWA: INSTALABLE Y AUTOACTUALIZABLE
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      // 1. Generar Manifest dinámico en un solo archivo (sin depender de manifest.json externo)
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0c1219"/><rect x="28" y="42" width="136" height="108" rx="28" fill="none" stroke="#00A8E8" stroke-width="12"/><path d="M56 72L132 88L56 102L132 116L56 126" fill="none" stroke="#00A8E8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const manifest = {
+          name: "Planos Interactivos — Smurfit Westrock",
+          short_name: "Planos SW",
+          description: "Visor de Planos & Catálogo de Repuestos SAP",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0b0e12",
+          theme_color: "#0b0e12",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.getElementById("pwaManifest");
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn("No se pudo generar manifest dinámico:", e);
+      }
+
+      // 2. Detectar si ya está instalada en modo standalone
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const badge = document.getElementById("pwaStatusBadge");
+      if (isStandalone && badge) {
+        badge.textContent = "Instalada";
+        badge.className = "text-emerald-400";
+      }
+
+      // 3. Escuchar evento de instalación del navegador
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.add("hidden");
+        if (badge) {
+          badge.textContent = "Instalada";
+          badge.className = "text-emerald-400";
+        }
+        showToast("App instalada correctamente.");
+      });
+
+      // 4. Autoactualización con Service Worker real (./sw.js en HTTPS / GitHub Pages)
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update();
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showToast("Nueva versión disponible. Recargando...");
+                setTimeout(() => location.reload(), 1800);
+              }
+            });
+          });
+        }).catch((e) => {
+          console.warn("No se pudo registrar ./sw.js:", e);
+        });
+      }
+    }
+
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) {
+        showToast("Usa 'Agregar a pantalla de inicio' en tu navegador.");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.add("hidden");
+      }
+      deferredInstallPrompt = null;
+    }
   </script>
 </body>
 </html>
