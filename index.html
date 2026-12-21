@@ -531,7 +531,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN Y ESTADO GLOBAL
+    // 1. CONFIGURACIÓN, CONSTANTES Y ESTADO GLOBAL
     // =========================================================================
     const _b = [
       "https://script.google.com/macros/s/",
@@ -544,165 +544,14 @@
     const IDB_NAME = "bobst_planos_cache_db";
     const IDB_STORE = "images";
 
-    let drivePlanos = [];
-    let currentSheet = "page10";
-    let highlightMode = false;
-    let zoomLevel = 1;
-    let baseMaxWidth = 1480;
-    let addTagMode = false;
-    let pendingTagCoords = null;
-    const _memImageCache = {};
-    function showHomeScreen() {
-      document.getElementById("homeScreen").classList.remove("hidden");
-      document.getElementById("canvasViewport").classList.add("hidden");
-      document.getElementById("zoomControls").classList.add("hidden");
-      document.getElementById("btnBackHome").classList.add("hidden");
-      document.getElementById("activeSheetTitle").textContent = "Planos Interactivos";
-      document.getElementById("activeSheetMeta").classList.add("hidden");
-    }
+    const MIN_ZOOM = 0.8;
+    const MAX_ZOOM = 3.5;
 
-    function showViewerScreen() {
-      document.getElementById("homeScreen").classList.add("hidden");
-      document.getElementById("canvasViewport").classList.remove("hidden");
-      document.getElementById("zoomControls").classList.remove("hidden");
-      document.getElementById("btnBackHome").classList.remove("hidden");
-      document.getElementById("activeSheetMeta").classList.remove("hidden");
-    }
+    const MENU_TAB_ACTIVE = "py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition";
+    const MENU_TAB_IDLE   = "py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+    const SHEET_ITEM_ACTIVE = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between gap-2";
+    const SHEET_ITEM_IDLE   = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2";
 
-    function openMenuTab(tab) {
-      switchMenuTab(tab);
-      toggleDrawer(true);
-    }
-
-    function openLastSheet() {
-      try {
-        const raw = localStorage.getItem(LAST_SHEET_KEY);
-        if (raw) {
-          const info = JSON.parse(raw);
-          if (info.type === "drive" && typeof info.idx === "number" && drivePlanos[info.idx]) {
-            selectDriveSheet(info.idx);
-            return;
-          }
-          if (info.type === "local" && info.key) {
-            selectLocalSheet(info.key);
-            return;
-          }
-        }
-      } catch {}
-      selectLocalSheet("page10");
-    }
-
-    // =========================================================================
-    // MENÚ LATERAL Y PESTAÑAS
-    // =========================================================================
-    function toggleDrawer(forceOpen) {
-      const drawer = document.getElementById("sideDrawer");
-      const backdrop = document.getElementById("drawerBackdrop");
-      if (!drawer || !backdrop) return;
-      const isClosed = drawer.classList.contains("-translate-x-full");
-      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isClosed;
-      drawer.classList.toggle("-translate-x-full", !shouldOpen);
-      backdrop.classList.toggle("hidden", !shouldOpen);
-    }
-
-    function switchMenuTab(tab) {
-      const pPlanos = document.getElementById("menuPanelPlanos");
-      const pConfig = document.getElementById("menuPanelConfig");
-      const tPlanos = document.getElementById("menuTabPlanos");
-      const tConfig = document.getElementById("menuTabConfig");
-      if (!pPlanos || !pConfig || !tPlanos || !tConfig) return;
-
-      if (tab === "planos") {
-        pPlanos.classList.remove("hidden");
-        pConfig.classList.add("hidden");
-        tPlanos.className = "py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition";
-        tConfig.className = "py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
-      } else {
-        pPlanos.classList.add("hidden");
-        pConfig.classList.remove("hidden");
-        tConfig.className = "py-2.5 text-xs font-semibold border-b-2 border-slate-200 text-slate-100 transition";
-        tPlanos.className = "py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
-      }
-    }
-
-    function saveLastSheet(info) {
-      try {
-        localStorage.setItem(LAST_SHEET_KEY, JSON.stringify(info));
-        const lbl = document.getElementById("lastOpenedLabel");
-        if (lbl) lbl.textContent = info.label || "Vista General Máquina · Pág. 10";
-      } catch {}
-    }
-
-    function switchSheet(sheetKey) {
-      currentSheet = sheetKey;
-      const p6 = document.getElementById("sheetPage6");
-      const p10 = document.getElementById("sheetPage10");
-      const i6 = document.getElementById("itemPage6");
-      const i10 = document.getElementById("itemPage10");
-
-      if (sheetKey === "page6") {
-        if (p6) p6.classList.remove("hidden");
-        if (p10) p10.classList.add("hidden");
-        if (i6) i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between gap-2";
-        if (i10) i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2";
-      } else {
-        if (p6) p6.classList.add("hidden");
-        if (p10) p10.classList.remove("hidden");
-        if (i10) i10.className = "w-full text-left px-2.5 py-2 rounded-md text-xs bg-surface-800 text-white font-medium transition flex items-center justify-between gap-2";
-        if (i6) i6.className = "w-full text-left px-2.5 py-2 rounded-md text-xs text-slate-300 hover:bg-surface-800 transition flex items-center justify-between gap-2";
-      }
-      resetZoom();
-    }
-
-    // =========================================================================
-    // MODO AGREGAR TAG MANUAL
-    // =========================================================================
-    function startAddTagMode() {
-      addTagMode = true;
-      toggleDrawer(false);
-      showViewerScreen();
-      const banner = document.getElementById("addTagBanner");
-      if (banner) banner.classList.remove("hidden");
-    }
-
-    function cancelAddTagMode() {
-      addTagMode = false;
-      pendingTagCoords = null;
-      const banner = document.getElementById("addTagBanner");
-      if (banner) banner.classList.add("hidden");
-    }
-
-    function closeAddTagModal() {
-      const modal = document.getElementById("addTagModal");
-      if (modal) modal.classList.add("hidden");
-      pendingTagCoords = null;
-    }
-
-    function confirmAddManualTag() {
-      const input = document.getElementById("addTagInput");
-      const cleanTag = String(input ? input.value : "").trim().toUpperCase();
-      if (!cleanTag || !pendingTagCoords) {
-        closeAddTagModal();
-        return;
-      }
-      if (!HOTSPOTS[currentSheet]) HOTSPOTS[currentSheet] = [];
-      HOTSPOTS[currentSheet].push({
-        tag: cleanTag,
-        left: pendingTagCoords.left,
-        top: pendingTagCoords.top,
-        width: 4.5,
-        height: 2.5,
-        items: SAP_CATALOG[cleanTag] || []
-      });
-      renderHotspots(currentSheet);
-      closeAddTagModal();
-      cancelAddTagMode();
-      showToast(`TAG ${cleanTag} agregado.`);
-    }
-
-    // =========================================================================
-    // CATÁLOGO MAESTRO SAP Y HOTSPOTS BASE
-    // =========================================================================
     const SAP_CATALOG = {
       "KA3S":   [{ sam: "SAM8317P05241", ubic: "ALT-P11-F1", sap: "79046", stock: 2, desc: "SAM8317P05241-MODULO/SICK/UE410-MM4", folio: "30.C3 (Pág. nom. 108)" }],
       "KA10S":  [
@@ -754,6 +603,257 @@
       ]
     };
 
+    let drivePlanos = [];
+    let currentSheet = "page10";
+    let highlightMode = false;
+    let zoomLevel = 1;
+    let baseMaxWidth = 1480;
+    let addTagMode = false;
+    let pendingTagCoords = null;
+    let deferredInstallPrompt = null;
+    const _memImageCache = {};
+
+    // =========================================================================
+    // 2. UTILIDADES DE INTERFAZ (UI)
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const text = document.getElementById("toastText");
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function setConnectionStatus(label, colorClass) {
+      const txt = document.getElementById("connText");
+      const dot = document.getElementById("connDot");
+      if (txt) txt.textContent = label;
+      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+    }
+
+    function copyValue(val, label) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`${label}: ${val}`);
+    }
+
+    // =========================================================================
+    // 3. NAVEGACIÓN Y MENÚ LATERAL
+    // =========================================================================
+    function showHomeScreen() {
+      document.getElementById("homeScreen").classList.remove("hidden");
+      document.getElementById("canvasViewport").classList.add("hidden");
+      document.getElementById("zoomControls").classList.add("hidden");
+      document.getElementById("btnBackHome").classList.add("hidden");
+      document.getElementById("activeSheetTitle").textContent = "Planos Interactivos";
+      document.getElementById("activeSheetMeta").classList.add("hidden");
+    }
+
+    function showViewerScreen() {
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("canvasViewport").classList.remove("hidden");
+      document.getElementById("zoomControls").classList.remove("hidden");
+      document.getElementById("btnBackHome").classList.remove("hidden");
+      document.getElementById("activeSheetMeta").classList.remove("hidden");
+    }
+
+    function openMenuTab(tab) {
+      switchMenuTab(tab);
+      toggleDrawer(true);
+    }
+
+    function toggleDrawer(forceOpen) {
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      if (!drawer || !backdrop) return;
+      const isClosed = drawer.classList.contains("-translate-x-full");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isClosed;
+      drawer.classList.toggle("-translate-x-full", !shouldOpen);
+      backdrop.classList.toggle("hidden", !shouldOpen);
+    }
+
+    function switchMenuTab(tab) {
+      const pPlanos = document.getElementById("menuPanelPlanos");
+      const pConfig = document.getElementById("menuPanelConfig");
+      const tPlanos = document.getElementById("menuTabPlanos");
+      const tConfig = document.getElementById("menuTabConfig");
+      if (!pPlanos || !pConfig || !tPlanos || !tConfig) return;
+
+      const isPlanos = tab === "planos";
+      pPlanos.classList.toggle("hidden", !isPlanos);
+      pConfig.classList.toggle("hidden", isPlanos);
+      tPlanos.className = isPlanos ? MENU_TAB_ACTIVE : MENU_TAB_IDLE;
+      tConfig.className = isPlanos ? MENU_TAB_IDLE : MENU_TAB_ACTIVE;
+    }
+
+    function saveLastSheet(info) {
+      try {
+        localStorage.setItem(LAST_SHEET_KEY, JSON.stringify(info));
+        const lbl = document.getElementById("lastOpenedLabel");
+        if (lbl) lbl.textContent = info.label || "Vista General Máquina · Pág. 10";
+      } catch {}
+    }
+
+    function openLastSheet() {
+      try {
+        const raw = localStorage.getItem(LAST_SHEET_KEY);
+        if (raw) {
+          const info = JSON.parse(raw);
+          if (info.type === "drive" && typeof info.idx === "number" && drivePlanos[info.idx]) {
+            selectDriveSheet(info.idx);
+            return;
+          }
+          if (info.type === "local" && info.key) {
+            selectLocalSheet(info.key);
+            return;
+          }
+        }
+      } catch {}
+      selectLocalSheet("page10");
+    }
+
+    // =========================================================================
+    // 4. VISOR DE PLANOS, ZOOM Y GESTOS TÁCTILES
+    // =========================================================================
+    function switchSheet(sheetKey) {
+      currentSheet = sheetKey;
+      const isPage6 = sheetKey === "page6";
+      const p6 = document.getElementById("sheetPage6");
+      const p10 = document.getElementById("sheetPage10");
+      const i6 = document.getElementById("itemPage6");
+      const i10 = document.getElementById("itemPage10");
+
+      if (p6) p6.classList.toggle("hidden", !isPage6);
+      if (p10) p10.classList.toggle("hidden", isPage6);
+      if (i6) i6.className = isPage6 ? SHEET_ITEM_ACTIVE : SHEET_ITEM_IDLE;
+      if (i10) i10.className = isPage6 ? SHEET_ITEM_IDLE : SHEET_ITEM_ACTIVE;
+      resetZoom();
+    }
+
+    function selectLocalSheet(sheetKey) {
+      showViewerScreen();
+      switchSheet(sheetKey);
+      if (sheetKey === "page6") {
+        document.getElementById("activeSheetTitle").textContent = "Tablero Eléctrico (Pág. 6)";
+        document.getElementById("activeSheetMeta").textContent = "SAM38751M00A · Local";
+        saveLastSheet({ type: "local", key: "page6", label: "Tablero Eléctrico · Pág. 6" });
+      } else {
+        document.getElementById("activeSheetTitle").textContent = "Vista General Máquina (Pág. 10)";
+        document.getElementById("activeSheetMeta").textContent = "SAM38751M00C · Local";
+        saveLastSheet({ type: "local", key: "page10", label: "Vista General Máquina · Pág. 10" });
+      }
+      toggleDrawer(false);
+    }
+
+    function syncSheetAspectRatio(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const stage = document.getElementById("sheetStage");
+      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
+      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+      baseMaxWidth = isPortrait ? 920 : 1480;
+      applyZoom();
+    }
+
+    function changeZoom(delta) {
+      zoomLevel = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(zoomLevel + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function resetZoom() {
+      zoomLevel = 1;
+      applyZoom();
+      const viewport = document.getElementById("canvasViewport");
+      if (viewport) {
+        viewport.scrollTop = 0;
+        viewport.scrollLeft = 0;
+      }
+    }
+
+    function applyZoom() {
+      const stage = document.getElementById("sheetStage");
+      const viewport = document.getElementById("canvasViewport");
+      if (!stage) return;
+
+      const availableWidth = viewport && viewport.clientWidth > 0
+        ? Math.max(320, viewport.clientWidth - 24)
+        : baseMaxWidth;
+      const availableHeight = viewport && viewport.clientHeight > 0
+        ? Math.max(240, viewport.clientHeight - 24)
+        : window.innerHeight - 80;
+
+      const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
+      const imgEl = document.getElementById(imgId);
+      let fitWidth = Math.min(baseMaxWidth, availableWidth);
+
+      if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+        const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+        fitWidth = Math.min(fitWidth, availableHeight * ratio);
+      }
+
+      stage.style.transform = "none";
+      if (zoomLevel === 1) {
+        stage.style.width = `${Math.round(fitWidth)}px`;
+        stage.style.maxWidth = "100%";
+      } else {
+        stage.style.width = `${Math.round(fitWidth * zoomLevel)}px`;
+        stage.style.maxWidth = "none";
+      }
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    function toggleHighlight(forceState) {
+      highlightMode = typeof forceState === "boolean" ? forceState : !highlightMode;
+      document.getElementById("toggleHighlightCheck").checked = highlightMode;
+      document.getElementById("sheetStage").classList.toggle("show-hotspots", highlightMode);
+    }
+
+    function setupPinchZoom() {
+      const viewport = document.getElementById("canvasViewport");
+      if (!viewport) return;
+
+      let initialDistance = null;
+      let initialZoom = 1;
+
+      const getTouchDistance = (touches) => Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+      );
+
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          initialDistance = getTouchDistance(e.touches);
+          initialZoom = zoomLevel;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && initialDistance) {
+          e.preventDefault();
+          const scaleFactor = getTouchDistance(e.touches) / initialDistance;
+          const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(initialZoom * scaleFactor).toFixed(2)));
+          if (nextZoom !== zoomLevel) {
+            zoomLevel = nextZoom;
+            applyZoom();
+          }
+        }
+      }, { passive: false });
+
+      const resetPinch = (e) => {
+        if (!e || e.touches.length < 2) initialDistance = null;
+      };
+      viewport.addEventListener("touchend", resetPinch, { passive: true });
+      viewport.addEventListener("touchcancel", () => { initialDistance = null; }, { passive: true });
+    }
+
+    // =========================================================================
+    // 5. HOTSPOTS, MODAL SAP Y TAG MANUAL
+    // =========================================================================
     function renderHotspots(sheetKey) {
       const containerId = sheetKey === "page6" ? "hotspotsPage6" : "hotspotsPage10";
       const container = document.getElementById(containerId);
@@ -837,33 +937,64 @@
       if (e.target.id === "sapModal") closeModal();
     }
 
-    function copyValue(val, label) {
-      const ta = document.createElement("textarea");
-      ta.value = val;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(`${label}: ${val}`);
+    function startAddTagMode() {
+      addTagMode = true;
+      toggleDrawer(false);
+      showViewerScreen();
+      const banner = document.getElementById("addTagBanner");
+      if (banner) banner.classList.remove("hidden");
     }
 
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      const text = document.getElementById("toastText");
-      if (!toast || !text) return;
-      text.textContent = message;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
+    function cancelAddTagMode() {
+      addTagMode = false;
+      pendingTagCoords = null;
+      const banner = document.getElementById("addTagBanner");
+      if (banner) banner.classList.add("hidden");
     }
 
-    function setConnectionStatus(label, colorClass) {
-      const txt = document.getElementById("connText");
-      const dot = document.getElementById("connDot");
-      if (txt) txt.textContent = label;
-      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+    function closeAddTagModal() {
+      const modal = document.getElementById("addTagModal");
+      if (modal) modal.classList.add("hidden");
+      pendingTagCoords = null;
     }
 
+    function confirmAddManualTag() {
+      const input = document.getElementById("addTagInput");
+      const cleanTag = String(input ? input.value : "").trim().toUpperCase();
+      if (!cleanTag || !pendingTagCoords) {
+        closeAddTagModal();
+        return;
+      }
+      if (!HOTSPOTS[currentSheet]) HOTSPOTS[currentSheet] = [];
+      HOTSPOTS[currentSheet].push({
+        tag: cleanTag,
+        left: pendingTagCoords.left,
+        top: pendingTagCoords.top,
+        width: 4.5,
+        height: 2.5,
+        items: SAP_CATALOG[cleanTag] || []
+      });
+      renderHotspots(currentSheet);
+      closeAddTagModal();
+      cancelAddTagMode();
+      showToast(`TAG ${cleanTag} agregado.`);
+    }
+
+    function exportCurrentSheetJSON() {
+      const jsonStr = JSON.stringify(HOTSPOTS[currentSheet] || [], null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hotspots_${currentSheet}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exportado hotspots_${currentSheet}.json`);
+    }
+
+    // =========================================================================
+    // 6. CACHÉ OFFLINE (INDEXEDDB)
+    // =========================================================================
     function openCacheDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(IDB_NAME, 1);
@@ -892,6 +1023,43 @@
       } catch {}
     }
 
+    async function saveImageToCache(key, dataUrl) {
+      const strKey = String(key || "").trim();
+      if (!strKey || !dataUrl) return;
+      _memImageCache[strKey] = dataUrl;
+      try {
+        const db = await openCacheDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(dataUrl, strKey);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        updateCacheCount();
+      } catch (e) {
+        console.warn("No se pudo guardar imagen en caché:", e);
+      }
+    }
+
+    async function getImageFromCache(key) {
+      const strKey = String(key || "").trim();
+      if (!strKey) return null;
+      if (_memImageCache[strKey]) return _memImageCache[strKey];
+      try {
+        const db = await openCacheDB();
+        const dataUrl = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(strKey);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        if (dataUrl) _memImageCache[strKey] = dataUrl;
+        return dataUrl;
+      } catch {
+        return null;
+      }
+    }
+
     async function clearOfflineCache() {
       try {
         const db = await openCacheDB();
@@ -908,6 +1076,9 @@
       }
     }
 
+    // =========================================================================
+    // 7. INTEGRACIÓN GOOGLE DRIVE E IA (GEMINI VISION)
+    // =========================================================================
     function renderDriveTree() {
       const container = document.getElementById("driveTreeContainer");
       const countLbl = document.getElementById("driveCountLabel");
@@ -998,141 +1169,66 @@
       }
     }
 
-    function exportCurrentSheetJSON() {
-      const jsonStr = JSON.stringify(HOTSPOTS[currentSheet] || [], null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `hotspots_${currentSheet}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exportado hotspots_${currentSheet}.json`);
-    }
+    async function selectDriveSheet(indexStr) {
+      const idx = Number(indexStr);
+      const plano = drivePlanos[idx];
+      if (!plano) return;
 
-    function selectLocalSheet(sheetKey) {
       showViewerScreen();
-      switchSheet(sheetKey);
-      resetZoom();
-      if (sheetKey === "page6") {
-        document.getElementById("activeSheetTitle").textContent = "Tablero Eléctrico (Pág. 6)";
-        document.getElementById("activeSheetMeta").textContent = "SAM38751M00A · Local";
-        saveLastSheet({ type: "local", key: "page6", label: "Tablero Eléctrico · Pág. 6" });
+      switchSheet("page10");
+
+      const imgEl = document.getElementById("imgPage10");
+      const emptyEl = document.getElementById("emptyPage10");
+
+      document.getElementById("activeSheetTitle").textContent = plano.nombre;
+      document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
+      saveLastSheet({ type: "drive", idx, label: plano.nombre });
+
+      if (Array.isArray(plano.hotspots) && plano.hotspots.length > 0) {
+        HOTSPOTS.page10 = plano.hotspots.map(h => ({
+          ...h,
+          items: (h.items && h.items.length > 0) ? h.items : (SAP_CATALOG[String(h.tag || "").toUpperCase()] || [])
+        }));
       } else {
-        document.getElementById("activeSheetTitle").textContent = "Vista General Máquina (Pág. 10)";
-        document.getElementById("activeSheetMeta").textContent = "SAM38751M00C · Local";
-        saveLastSheet({ type: "local", key: "page10", label: "Vista General Máquina · Pág. 10" });
+        HOTSPOTS.page10 = [];
       }
-      toggleDrawer(false);
-    }
+      renderHotspots("page10");
 
-    function toggleHighlight(forceState) {
-      highlightMode = typeof forceState === "boolean" ? forceState : !highlightMode;
-      document.getElementById("toggleHighlightCheck").checked = highlightMode;
-      document.getElementById("sheetStage").classList.toggle("show-hotspots", highlightMode);
-    }
-
-    function changeZoom(delta) {
-      zoomLevel = Math.min(2.4, Math.max(0.8, +(zoomLevel + delta).toFixed(2)));
-      applyZoom();
-    }
-
-    function resetZoom() {
-      zoomLevel = 1;
-      applyZoom();
-      const viewport = document.getElementById("canvasViewport");
-      if (viewport) {
-        viewport.scrollTop = 0;
-        viewport.scrollLeft = 0;
-      }
-    }
-
-    function applyZoom() {
-      const stage = document.getElementById("sheetStage");
-      const viewport = document.getElementById("canvasViewport");
-      if (!stage) return;
-
-      const availableWidth = viewport && viewport.clientWidth > 0
-        ? Math.max(320, viewport.clientWidth - 24)
-        : baseMaxWidth;
-      const availableHeight = viewport && viewport.clientHeight > 0
-        ? Math.max(240, viewport.clientHeight - 24)
-        : window.innerHeight - 80;
-
-      // Calcular el ancho que hace que el plano quepa al 100% tanto en ancho como en alto
-      const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
-      const imgEl = document.getElementById(imgId);
-      let fitWidth = Math.min(baseMaxWidth, availableWidth);
-
-      if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-        const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
-        const widthByHeight = availableHeight * ratio;
-        fitWidth = Math.min(fitWidth, widthByHeight);
+      const cacheKey = plano.id ? String(plano.id).trim() : (plano.url ? String(plano.url).trim() : "");
+      const cachedDataUrl = cacheKey ? await getImageFromCache(cacheKey) : null;
+      if (cachedDataUrl) {
+        imgEl.src = cachedDataUrl;
+        imgEl.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+        showToast("Cargado desde caché offline.");
+        return;
       }
 
-      stage.style.transform = "none";
-      if (zoomLevel === 1) {
-        stage.style.width = `${Math.round(fitWidth)}px`;
-        stage.style.maxWidth = "100%";
-      } else {
-        stage.style.width = `${Math.round(fitWidth * zoomLevel)}px`;
-        stage.style.maxWidth = "none";
-      }
-      document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
-    }
+      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
+      imgEl.classList.remove("hidden");
+      emptyEl.classList.add("hidden");
 
-    function syncSheetAspectRatio(imgEl) {
-      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
-      const stage = document.getElementById("sheetStage");
-      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
-      stage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
-      baseMaxWidth = isPortrait ? 920 : 1480;
-      applyZoom();
-    }
-
-    // =========================================================================
-    // CACHÉ DE IMÁGENES EN INDEXEDDB
-    // =========================================================================
-    async function saveImageToCache(key, dataUrl) {
-      const strKey = String(key || "").trim();
-      if (!strKey || !dataUrl) return;
-      _memImageCache[strKey] = dataUrl;
-      try {
-        const db = await openCacheDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).put(dataUrl, strKey);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
-        updateCacheCount();
-      } catch (e) {
-        console.warn("No se pudo guardar imagen en caché:", e);
+      if (plano.id) {
+        try {
+          const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
+          if (!proxyRes.ok) throw new Error(`HTTP ${proxyRes.status}`);
+          const proxyData = await proxyRes.json();
+          if (proxyData.ok && proxyData.dataUrl) {
+            await saveImageToCache(cacheKey, proxyData.dataUrl);
+            if (document.getElementById("activeSheetTitle").textContent === plano.nombre) {
+              imgEl.src = proxyData.dataUrl;
+            }
+            showToast("Plano guardado en caché offline.");
+          } else {
+            throw new Error(proxyData.error || "Apps Script no devolvió dataUrl");
+          }
+        } catch (e) {
+          console.warn("No se pudo cachear vía base64:", e);
+          showToast("No se pudo guardar offline: " + (e.message || "error de red"));
+        }
       }
     }
 
-    async function getImageFromCache(key) {
-      const strKey = String(key || "").trim();
-      if (!strKey) return null;
-      if (_memImageCache[strKey]) return _memImageCache[strKey];
-      try {
-        const db = await openCacheDB();
-        const dataUrl = await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get(strKey);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-        if (dataUrl) _memImageCache[strKey] = dataUrl;
-        return dataUrl;
-      } catch {
-        return null;
-      }
-    }
-
-    // =========================================================================
-    // DETECCIÓN DE TAGS CON IA (GEMINI VISION VÍA APPS SCRIPT)
-    // =========================================================================
     async function detectTagsWithGemini() {
       const imgId = currentSheet === "page6" ? "imgPage6" : "imgPage10";
       const imgEl = document.getElementById(imgId);
@@ -1234,75 +1330,91 @@
     }
 
     // =========================================================================
-    // SELECCIÓN DE PLANO DE DRIVE CON CACHÉ OFFLINE
+    // 8. PWA E INICIALIZACIÓN
     // =========================================================================
-    async function selectDriveSheet(indexStr) {
-      const idx = Number(indexStr);
-      const plano = drivePlanos[idx];
-      if (!plano) return;
+    function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0c1219"/><rect x="28" y="42" width="136" height="108" rx="28" fill="none" stroke="#00A8E8" stroke-width="12"/><path d="M56 72L132 88L56 102L132 116L56 126" fill="none" stroke="#00A8E8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
 
-      showViewerScreen();
-      switchSheet("page10");
-      resetZoom();
-
-      const imgEl = document.getElementById("imgPage10");
-      const emptyEl = document.getElementById("emptyPage10");
-
-      document.getElementById("activeSheetTitle").textContent = plano.nombre;
-      document.getElementById("activeSheetMeta").textContent = plano.subcarpeta || "Drive";
-      saveLastSheet({ type: "drive", idx, label: plano.nombre });
-
-      if (Array.isArray(plano.hotspots) && plano.hotspots.length > 0) {
-        HOTSPOTS.page10 = plano.hotspots.map(h => ({
-          ...h,
-          items: (h.items && h.items.length > 0) ? h.items : (SAP_CATALOG[String(h.tag || "").toUpperCase()] || [])
-        }));
-      } else {
-        HOTSPOTS.page10 = [];
-      }
-      renderHotspots("page10");
-
-      // 1. Intentar abrir primero desde memoria o IndexedDB (instantáneo y offline)
-      const cacheKey = plano.id ? String(plano.id).trim() : (plano.url ? String(plano.url).trim() : "");
-      const cachedDataUrl = cacheKey ? await getImageFromCache(cacheKey) : null;
-      if (cachedDataUrl) {
-        imgEl.src = cachedDataUrl;
-        imgEl.classList.remove("hidden");
-        emptyEl.classList.add("hidden");
-        showToast("Cargado desde caché offline.");
-        return;
+        const manifest = {
+          name: "Planos Interactivos — Smurfit Westrock",
+          short_name: "Planos SW",
+          description: "Visor de Planos & Catálogo de Repuestos SAP",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0b0e12",
+          theme_color: "#0b0e12",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.getElementById("pwaManifest");
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn("No se pudo generar manifest dinámico:", e);
       }
 
-      // 2. Mostrar desde Drive y cachear en segundo plano vía base64
-      imgEl.src = plano.id ? `https://drive.google.com/thumbnail?id=${plano.id}&sz=w4000` : plano.url;
-      imgEl.classList.remove("hidden");
-      emptyEl.classList.add("hidden");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const badge = document.getElementById("pwaStatusBadge");
+      if (isStandalone && badge) {
+        badge.textContent = "Instalada";
+        badge.className = "text-emerald-400";
+      }
 
-      if (plano.id) {
-        try {
-          const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
-          if (!proxyRes.ok) throw new Error(`HTTP ${proxyRes.status}`);
-          const proxyData = await proxyRes.json();
-          if (proxyData.ok && proxyData.dataUrl) {
-            await saveImageToCache(cacheKey, proxyData.dataUrl);
-            // Si el usuario sigue viendo este mismo plano, actualizar al base64 local
-            if (document.getElementById("activeSheetTitle").textContent === plano.nombre) {
-              imgEl.src = proxyData.dataUrl;
-            }
-            showToast("Plano guardado en caché offline.");
-          } else {
-            throw new Error(proxyData.error || "Apps Script no devolvió dataUrl");
-          }
-        } catch (e) {
-          console.warn("No se pudo cachear vía base64:", e);
-          showToast("No se pudo guardar offline: " + (e.message || "error de red"));
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.add("hidden");
+        if (badge) {
+          badge.textContent = "Instalada";
+          badge.className = "text-emerald-400";
         }
+        showToast("App instalada correctamente.");
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update();
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showToast("Nueva versión disponible. Recargando...");
+                setTimeout(() => location.reload(), 1800);
+              }
+            });
+          });
+        }).catch((e) => {
+          console.warn("No se pudo registrar ./sw.js:", e);
+        });
       }
     }
 
-    // =========================================================================
-    // EVENTOS DE CLIC EN EL PLANO Y TECLADO
-    // =========================================================================
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) {
+        showToast("Usa 'Agregar a pantalla de inicio' en tu navegador.");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.classList.add("hidden");
+      }
+      deferredInstallPrompt = null;
+    }
+
     document.getElementById("sheetStage").addEventListener("click", (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
       const leftPct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
@@ -1336,58 +1448,11 @@
       }
     });
 
-    // =========================================================================
-    // PINCH-ZOOM CON 2 DEDOS SOLO SOBRE EL PLANO (sin afectar el modal SAP)
-    // =========================================================================
-    (function setupPinchZoom() {
-      const viewport = document.getElementById("canvasViewport");
-      if (!viewport) return;
-
-      let initialDistance = null;
-      let initialZoom = 1;
-
-      function getTouchDistance(touches) {
-        const dx = touches[0].clientX - touches[1].clientX;
-        const dy = touches[0].clientY - touches[1].clientY;
-        return Math.hypot(dx, dy);
-      }
-
-      viewport.addEventListener("touchstart", (e) => {
-        if (e.touches.length === 2) {
-          initialDistance = getTouchDistance(e.touches);
-          initialZoom = zoomLevel;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener("touchmove", (e) => {
-        if (e.touches.length === 2 && initialDistance) {
-          e.preventDefault();
-          const currentDistance = getTouchDistance(e.touches);
-          const scaleFactor = currentDistance / initialDistance;
-          const nextZoom = Math.min(3.5, Math.max(0.8, +(initialZoom * scaleFactor).toFixed(2)));
-          if (nextZoom !== zoomLevel) {
-            zoomLevel = nextZoom;
-            applyZoom();
-          }
-        }
-      }, { passive: false });
-
-      viewport.addEventListener("touchend", (e) => {
-        if (e.touches.length < 2) {
-          initialDistance = null;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener("touchcancel", () => {
-        initialDistance = null;
-      }, { passive: true });
-    })();
-
-    // Inicialización: siempre arranca en portada con zonas de botones apagadas
     window.addEventListener("load", () => {
       renderHotspots("page6");
       renderHotspots("page10");
       updateCacheCount();
+      setupPinchZoom();
 
       try {
         const rawLast = localStorage.getItem(LAST_SHEET_KEY);
@@ -1400,98 +1465,6 @@
       loadFromDrive(false);
       initPWA();
     });
-
-    // =========================================================================
-    // PWA: INSTALABLE Y AUTOACTUALIZABLE
-    // =========================================================================
-    let deferredInstallPrompt = null;
-
-    function initPWA() {
-      // 1. Generar Manifest dinámico en un solo archivo (sin depender de manifest.json externo)
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0c1219"/><rect x="28" y="42" width="136" height="108" rx="28" fill="none" stroke="#00A8E8" stroke-width="12"/><path d="M56 72L132 88L56 102L132 116L56 126" fill="none" stroke="#00A8E8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-
-        const manifest = {
-          name: "Planos Interactivos — Smurfit Westrock",
-          short_name: "Planos SW",
-          description: "Visor de Planos & Catálogo de Repuestos SAP",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#0b0e12",
-          theme_color: "#0b0e12",
-          icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestLink = document.getElementById("pwaManifest");
-        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
-      } catch (e) {
-        console.warn("No se pudo generar manifest dinámico:", e);
-      }
-
-      // 2. Detectar si ya está instalada en modo standalone
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      const badge = document.getElementById("pwaStatusBadge");
-      if (isStandalone && badge) {
-        badge.textContent = "Instalada";
-        badge.className = "text-emerald-400";
-      }
-
-      // 3. Escuchar evento de instalación del navegador
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const btn = document.getElementById("installAppBtn");
-        if (btn) btn.classList.remove("hidden");
-      });
-
-      window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
-        const btn = document.getElementById("installAppBtn");
-        if (btn) btn.classList.add("hidden");
-        if (badge) {
-          badge.textContent = "Instalada";
-          badge.className = "text-emerald-400";
-        }
-        showToast("App instalada correctamente.");
-      });
-
-      // 4. Autoactualización con Service Worker real (./sw.js en HTTPS / GitHub Pages)
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-        navigator.serviceWorker.register("./sw.js").then((reg) => {
-          reg.update();
-          reg.addEventListener("updatefound", () => {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener("statechange", () => {
-              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                showToast("Nueva versión disponible. Recargando...");
-                setTimeout(() => location.reload(), 1800);
-              }
-            });
-          });
-        }).catch((e) => {
-          console.warn("No se pudo registrar ./sw.js:", e);
-        });
-      }
-    }
-
-    async function promptInstallApp() {
-      if (!deferredInstallPrompt) {
-        showToast("Usa 'Agregar a pantalla de inicio' en tu navegador.");
-        return;
-      }
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === "accepted") {
-        const btn = document.getElementById("installAppBtn");
-        if (btn) btn.classList.add("hidden");
-      }
-      deferredInstallPrompt = null;
-    }
   </script>
 </body>
 </html>
