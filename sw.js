@@ -1,6 +1,6 @@
 // Service Worker real para Planos Interactivos — Smurfit Westrock
 // Estrategia: Network-First con respaldo automático en caché para funcionar 100% offline.
-const CACHE_NAME = 'planos-sw-v2';
+const CACHE_NAME = 'planos-sw-v3';
 
 // Recursos base que se guardan al instalar para abrir la app sin internet
 const PRECACHE_URLS = [

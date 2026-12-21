@@ -466,6 +466,7 @@
       <!-- LÁMINA 2: PÁGINA 10 (y visor principal para planos de Drive) -->
       <div id="sheetPage10" class="w-full h-full relative bg-[#12161c]">
         <img id="imgPage10" src="image_c0ec24.png" alt="Plano Página 10 — Vista General Máquina"
+             crossorigin="anonymous"
              class="w-full h-full object-contain block select-none pointer-events-none"
              onload="this.classList.remove('hidden'); document.getElementById('emptyPage10').classList.add('hidden'); document.getElementById('hotspotsPage10').classList.remove('hidden'); syncSheetAspectRatio(this);"
              onerror="this.classList.add('hidden'); document.getElementById('emptyPage10').classList.remove('hidden'); document.getElementById('hotspotsPage10').classList.add('hidden');" />
@@ -1278,19 +1279,21 @@
       if (plano.id) {
         try {
           const proxyRes = await fetch(`${DRIVE_API_URL}?action=base64&id=${encodeURIComponent(plano.id)}`);
-          if (proxyRes.ok) {
-            const proxyData = await proxyRes.json();
-            if (proxyData.ok && proxyData.dataUrl) {
-              await saveImageToCache(cacheKey, proxyData.dataUrl);
-              // Si el usuario sigue viendo este mismo plano, actualizar al base64 local
-              if (document.getElementById("activeSheetTitle").textContent === plano.nombre) {
-                imgEl.src = proxyData.dataUrl;
-              }
-              showToast("Plano guardado en caché offline.");
+          if (!proxyRes.ok) throw new Error(`HTTP ${proxyRes.status}`);
+          const proxyData = await proxyRes.json();
+          if (proxyData.ok && proxyData.dataUrl) {
+            await saveImageToCache(cacheKey, proxyData.dataUrl);
+            // Si el usuario sigue viendo este mismo plano, actualizar al base64 local
+            if (document.getElementById("activeSheetTitle").textContent === plano.nombre) {
+              imgEl.src = proxyData.dataUrl;
             }
+            showToast("Plano guardado en caché offline.");
+          } else {
+            throw new Error(proxyData.error || "Apps Script no devolvió dataUrl");
           }
         } catch (e) {
-          console.warn("No se pudo cachear imagen en segundo plano:", e);
+          console.warn("No se pudo cachear vía base64:", e);
+          showToast("No se pudo guardar offline: " + (e.message || "error de red"));
         }
       }
     }
