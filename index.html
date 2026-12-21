@@ -548,7 +548,7 @@
     let baseMaxWidth = 1480;
     let addTagMode = false;
     let pendingTagCoords = null;
-
+    const _memImageCache = {};
     function showHomeScreen() {
       document.getElementById("homeScreen").classList.remove("hidden");
       document.getElementById("canvasViewport").classList.add("hidden");
@@ -1091,11 +1091,14 @@
     // CACHÉ DE IMÁGENES EN INDEXEDDB
     // =========================================================================
     async function saveImageToCache(key, dataUrl) {
+      const strKey = String(key || "").trim();
+      if (!strKey || !dataUrl) return;
+      _memImageCache[strKey] = dataUrl;
       try {
         const db = await openCacheDB();
         await new Promise((resolve, reject) => {
           const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).put(dataUrl, key);
+          tx.objectStore(IDB_STORE).put(dataUrl, strKey);
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });
@@ -1106,14 +1109,19 @@
     }
 
     async function getImageFromCache(key) {
+      const strKey = String(key || "").trim();
+      if (!strKey) return null;
+      if (_memImageCache[strKey]) return _memImageCache[strKey];
       try {
         const db = await openCacheDB();
-        return await new Promise((resolve, reject) => {
+        const dataUrl = await new Promise((resolve, reject) => {
           const tx = db.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get(key);
+          const req = tx.objectStore(IDB_STORE).get(strKey);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
         });
+        if (dataUrl) _memImageCache[strKey] = dataUrl;
+        return dataUrl;
       } catch {
         return null;
       }
@@ -1251,12 +1259,14 @@
       }
       renderHotspots("page10");
 
-      // 1. Intentar abrir primero desde IndexedDB (instantáneo y offline)
-      const cachedDataUrl = plano.id ? await getImageFromCache(plano.id) : null;
+      // 1. Intentar abrir primero desde memoria o IndexedDB (instantáneo y offline)
+      const cacheKey = plano.id ? String(plano.id).trim() : (plano.url ? String(plano.url).trim() : "");
+      const cachedDataUrl = cacheKey ? await getImageFromCache(cacheKey) : null;
       if (cachedDataUrl) {
         imgEl.src = cachedDataUrl;
         imgEl.classList.remove("hidden");
         emptyEl.classList.add("hidden");
+        showToast("Cargado desde caché offline.");
         return;
       }
 
@@ -1271,8 +1281,12 @@
           if (proxyRes.ok) {
             const proxyData = await proxyRes.json();
             if (proxyData.ok && proxyData.dataUrl) {
-              await saveImageToCache(plano.id, proxyData.dataUrl);
-              imgEl.src = proxyData.dataUrl;
+              await saveImageToCache(cacheKey, proxyData.dataUrl);
+              // Si el usuario sigue viendo este mismo plano, actualizar al base64 local
+              if (document.getElementById("activeSheetTitle").textContent === plano.nombre) {
+                imgEl.src = proxyData.dataUrl;
+              }
+              showToast("Plano guardado en caché offline.");
             }
           }
         } catch (e) {
