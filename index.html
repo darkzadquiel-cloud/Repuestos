@@ -1240,6 +1240,20 @@
     async function loadFromDrive(notify = false) {
       const btn = document.getElementById("syncDriveBtn");
       const label = document.getElementById("syncDriveLabel");
+      if (!navigator.onLine) {
+        if (drivePlanos.length === 0) {
+          try {
+            const cachedList = localStorage.getItem(CACHE_LIST_KEY);
+            if (cachedList) {
+              drivePlanos = JSON.parse(cachedList);
+              renderDriveTree();
+            }
+          } catch {}
+        }
+        setConnectionStatus(drivePlanos.length > 0 ? "Offline (caché)" : "Sin conexión", drivePlanos.length > 0 ? "bg-amber-400" : "bg-rose-400");
+        if (notify) showToast("Modo offline: usando planos guardados.");
+        return;
+      }
       if (btn) btn.disabled = true;
       if (label) label.textContent = "Sincronizando...";
       try {
@@ -1535,7 +1549,12 @@
 
     function initPWA() {
       try {
-        const iconUrl = new URL("./SW_LOGO_2COL.png", window.location.href).href;
+        let iconUrl = "SW_LOGO_2COL.png";
+        try {
+          if (window.location.href.startsWith("http")) {
+            iconUrl = new URL("./SW_LOGO_2COL.png", window.location.href).href;
+          }
+        } catch {}
 
         const manifest = {
           name: "Planos Interactivos — Smurfit Westrock",
@@ -1828,7 +1847,11 @@
       });
 
       window.addEventListener("resize", applyZoom);
-      loadFromDrive(false);
+      if (navigator.onLine) {
+        setTimeout(() => loadFromDrive(false), 150);
+      } else {
+        setConnectionStatus(drivePlanos.length > 0 ? "Offline (caché)" : "Sin conexión", drivePlanos.length > 0 ? "bg-amber-400" : "bg-rose-400");
+      }
     });
   </script>
 </body>
