@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Planos SW" />
   <title>Planos Interactivos — Smurfit Westrock</title>
+  <link rel="icon" type="image/png" href="SW_LOGO_2COL.png" />
+  <link rel="apple-touch-icon" href="SW_LOGO_2COL.png" />
   <link id="pwaManifest" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -161,14 +163,10 @@
       </button>
 
       <button onclick="showHomeScreen()" title="Volver a Inicio" class="flex items-center gap-2 min-w-0 hover:opacity-90 transition text-left">
-        <svg class="w-7 h-5 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
-          <rect x="3" y="3" width="74" height="50" rx="16" stroke="#00A8E8" stroke-width="6"/>
-          <path d="M16 18L56 26L16 32L56 38L16 42" stroke="#00A8E8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="hidden sm:flex items-center gap-2 shrink-0">
-          <span class="text-xs font-bold text-slate-100 tracking-tight whitespace-nowrap">Smurfit Westrock</span>
-          <span class="text-slate-600">|</span>
-        </div>
+        <span class="hidden sm:inline-flex items-center bg-white/95 rounded px-1.5 py-0.5 shrink-0">
+          <img src="SW_LOGO_2COL.png" alt="Smurfit Westrock" class="h-5 w-auto object-contain block" />
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
         <div class="min-w-0 leading-tight">
           <div id="activeSheetTitle" class="text-sm font-semibold text-slate-100 truncate">Planos Interactivos</div>
           <div id="activeSheetMeta" class="hidden text-[10px] font-mono text-slate-400 truncate">Inicio</div>
@@ -342,19 +340,8 @@
 
     <div class="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 py-10">
       <div class="flex items-center justify-center mb-5">
-        <img src="SW_LOGO_2COL.png" alt="Smurfit Westrock"
-             class="h-14 sm:h-16 w-auto object-contain hidden"
-             onload="this.classList.remove('hidden'); document.getElementById('fallbackHeroLogo').classList.add('hidden');"
-             onerror="this.classList.add('hidden'); document.getElementById('fallbackHeroLogo').classList.remove('hidden');" />
-        <div id="fallbackHeroLogo" class="flex items-center gap-3.5">
-          <svg class="w-16 h-12 sm:w-20 sm:h-14 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
-            <rect x="3" y="3" width="74" height="50" rx="16" stroke="#00A8E8" stroke-width="5.5"/>
-            <path d="M16 18L56 26L16 32L56 38L16 42" stroke="#00A8E8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <div class="text-left leading-none">
-            <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Smurfit</div>
-            <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Westrock</div>
-          </div>
+        <div class="bg-white/95 px-5 py-3 rounded-xl shadow-lg border border-white/20">
+          <img src="SW_LOGO_2COL.png" alt="Smurfit Westrock" class="h-14 sm:h-16 w-auto object-contain block" />
         </div>
       </div>
 
@@ -1539,8 +1526,7 @@
 
     function initPWA() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0c1219"/><rect x="28" y="42" width="136" height="108" rx="28" fill="none" stroke="#00A8E8" stroke-width="12"/><path d="M56 72L132 88L56 102L132 116L56 126" fill="none" stroke="#00A8E8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+        const iconUrl = new URL("./SW_LOGO_2COL.png", window.location.href).href;
 
         const manifest = {
           name: "Planos Interactivos — Smurfit Westrock",
@@ -1551,8 +1537,8 @@
           background_color: "#0b0e12",
           theme_color: "#0b0e12",
           icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+            { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any" }
           ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
