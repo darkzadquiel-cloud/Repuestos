@@ -1,7 +1,8 @@
-const CACHE_NAME = 'planos-sw-v11';
+const CACHE_NAME = 'planos-sw-v12';
 const STATIC_ASSETS = [
   './',
-  './index.html'
+  './index.html',
+  './SW_LOGO_2COL.png'
 ];
 
 self.addEventListener('install', (event) => {

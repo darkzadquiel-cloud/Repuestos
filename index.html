@@ -1333,7 +1333,16 @@
         if (notify) showToast(`Drive sincronizado: ${drivePlanos.length} plano(s).`);
       } catch (err) {
         console.error("Error sincronizando con Drive:", err);
-        setConnectionStatus("Sin conexión", "bg-rose-400");
+        if (drivePlanos.length === 0) {
+          try {
+            const cachedList = localStorage.getItem(CACHE_LIST_KEY);
+            if (cachedList) {
+              drivePlanos = JSON.parse(cachedList);
+              renderDriveTree();
+            }
+          } catch {}
+        }
+        setConnectionStatus(drivePlanos.length > 0 ? "Offline (caché)" : "Sin conexión", drivePlanos.length > 0 ? "bg-amber-400" : "bg-rose-400");
         if (notify) showToast("Error Drive: " + (err.message || "sin conexión"));
       } finally {
         if (btn) btn.disabled = false;
@@ -1768,6 +1777,17 @@
         if (savedTags) folderTagDB = JSON.parse(savedTags);
       } catch {}
       updateTagDbStatus();
+
+      try {
+        const savedPlanos = localStorage.getItem(CACHE_LIST_KEY);
+        if (savedPlanos) {
+          drivePlanos = JSON.parse(savedPlanos);
+          renderDriveTree();
+          if (drivePlanos.length > 0) {
+            setConnectionStatus("Caché local", "bg-amber-400");
+          }
+        }
+      } catch {}
 
       try {
         const rawLast = localStorage.getItem(LAST_SHEET_KEY);
